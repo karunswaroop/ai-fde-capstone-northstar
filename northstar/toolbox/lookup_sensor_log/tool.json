@@ -1,0 +1,36 @@
+{
+  "name": "lookup_sensor_log",
+  "title": "Look up a temperature log",
+  "category": "read",
+  "description": "IoT logger summary for a shipment: excursion hours on this leg AND hours already used upstream on the lot, min/max recorded, sensor status. Not in the legacy API spec; the pilot adds it. The log is a summary without timestamps, so there is no 'latest' reading.",
+  "writes": false,
+  "version": "0.1.0",
+  "services": [
+    "lookup_sensor_log"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "sensor_log_id": {
+        "type": "string",
+        "pattern": "^SENS-[0-9]+$",
+        "description": "e.g. SENS-9002"
+      }
+    },
+    "required": [
+      "sensor_log_id"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "sensor_log_id": "SENS-9002"
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "previewFirst": false
+  },
+  "policy": {
+    "timeout_s": 30,
+    "retries": 2
+  }
+}

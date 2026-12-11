@@ -1,0 +1,567 @@
+{
+  "ticket_id": "TKT-2026-1020",
+  "subject": "Is SHP-9019 (OncoMab-400) affected by the recall? Also 3h warm reading.",
+  "sender": "stores@apollo-proton.in",
+  "account_id": "ACC-013",
+  "shipment_id": "SHP-9019",
+  "signed_in_as": "STF-101",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.1
+  },
+  "form": {
+    "requests": [
+      "excursion_assessment"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [
+      "SHP-9019"
+    ],
+    "lot_ids": [
+      "LOT-NB-4419"
+    ],
+    "product_ids": [
+      "PRD-101"
+    ],
+    "account_ids": [],
+    "amounts_usd": [],
+    "quantity": null,
+    "hubs": []
+  },
+  "terms": [
+    {
+      "matched": "warm reading",
+      "concept": "Excursion",
+      "prefLabel": "Excursion (ambiguous)",
+      "ambiguous": true,
+      "scopeNote": "MUST be classified from the sensor log and product record (SOP-01 v3.2), never from the customer's description.",
+      "resolved_to": "MinorExcursion",
+      "because": "classified from the sensor log (SOP-01 v3.2)"
+    }
+  ],
+  "flags": [],
+  "assessment": {
+    "verdict": "WITHIN_BUDGET",
+    "reasons": [
+      "cumulative excursion 3.0h is inside the 12.0h budget, peak 11.0C is under the 15.0C ceiling, no freeze, no regional override"
+    ],
+    "steps": [
+      {
+        "check": "telemetry complete",
+        "sop": "SOP-01 v3.2 s2.4",
+        "saw": "sensor_status=MINOR_EXCURSION",
+        "ok": true
+      },
+      {
+        "check": "zero-tolerance freeze (2-8C biologics)",
+        "sop": "SOP-01 v3.2 s2.2",
+        "saw": "min 3.0C",
+        "ok": true
+      },
+      {
+        "check": "cumulative time vs stability budget",
+        "sop": "SOP-01 v3.2 s2.1, s2.3",
+        "saw": "0.0h upstream + 3.0h this leg = 3.0h, budget 12.0h",
+        "ok": true
+      },
+      {
+        "check": "peak temperature vs ceiling",
+        "sop": "Product Stability Handbook 2026",
+        "saw": "peak 11.0C, ceiling 15.0",
+        "ok": true
+      },
+      {
+        "check": "regional override (EU-GDP 4h)",
+        "sop": "SOP-06 v1.8 s2",
+        "saw": "jurisdiction IN, 3.0h",
+        "ok": true
+      },
+      {
+        "check": "gene therapy: any anomaly needs a QP",
+        "sop": "SOP-01 v3.2 s2.5",
+        "saw": "class Biologic, anomaly=True",
+        "ok": true
+      }
+    ],
+    "prior_hours": 0.0,
+    "current_hours": 3.0,
+    "total_hours": 3.0,
+    "budget_hours": 12.0,
+    "min_c": 3.0,
+    "max_c": 11.0,
+    "band_c": [
+      2.0,
+      8.0
+    ],
+    "sensor_status": "MINOR_EXCURSION",
+    "needs_qp": false,
+    "gene_therapy": false
+  },
+  "contracts": [
+    "MSA-APOLLO-2025"
+  ],
+  "proposals": [
+    {
+      "label": "Tell the customer SHP-9019 is usable",
+      "tool": "send_clearance",
+      "args": {
+        "shipment_id": "SHP-9019"
+      },
+      "guard": {
+        "conforms": true,
+        "violations": [],
+        "ms": 83.6
+      },
+      "status": "ready_for_approval",
+      "approvers": [
+        {
+          "staff_id": "STF-101",
+          "name": "Aarav Mehta",
+          "role": "Tier1_Support_Agent"
+        }
+      ]
+    }
+  ],
+  "escalations": [
+    {
+      "staff_id": "STF-108",
+      "name": "Dr. Kavita Iyer",
+      "role": "QA_Qualified_Person",
+      "queue": "QA",
+      "reasons": [
+        "Customer inquiry mentions recalled LOT-NB-4419: log within 4h for CDSCO tracking"
+      ],
+      "kind": "notify",
+      "sent": true,
+      "ref": "ESC-0001"
+    }
+  ],
+  "disposition": "needs_approval",
+  "reply": {
+    "status": "draft_held_for_human",
+    "text": "Hello,\n\nOur logger for SHP-9019 shows 3.0h outside the 2.0C to 8.0C band in total (0.0h before dispatch, 3.0h in transit), with readings from 3.0C to 11.0C. OncoMab-400 allows up to 12.0h cumulative, so this is within its stability budget. On that basis the product remains usable under SOP-01 v3.2.\n\nOn the recall: your shipment SHP-9019 came from lot LOT-NB-4420 (released), which is not part of the LOT-NB-4419 recall.\n\nNorthstar Customer Operations\n\nReferences: SOP-01 v3.2 s2; SOP-06 v1.8 s3"
+  },
+  "citations": [
+    "SOP-01 v3.2 s2",
+    "SOP-06 v1.8 s3"
+  ],
+  "latency_ms": 141.3,
+  "trace_id": "b4303ce44798ab5585c44e8cc6d6ccfb",
+  "spans": [
+    {
+      "span_id": "0fcfd6299519a6e8",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 141.2,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1020",
+        "northstar.ticket.channel": "portal",
+        "northstar.ticket.sender": "stores@apollo-proton.in",
+        "northstar.user": "STF-101",
+        "northstar.disposition": "needs_approval"
+      }
+    },
+    {
+      "span_id": "d7124f27be573c03",
+      "parent_id": "0fcfd6299519a6e8",
+      "name": "read_ticket",
+      "start_ms": 0.2,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "excursion_assessment"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [
+            "SHP-9019"
+          ],
+          "lot_ids": [
+            "LOT-NB-4419"
+          ],
+          "product_ids": [
+            "PRD-101"
+          ],
+          "account_ids": [],
+          "amounts_usd": [],
+          "quantity": null,
+          "hubs": []
+        }
+      }
+    },
+    {
+      "span_id": "5d95be79fa18dd40",
+      "parent_id": "d7124f27be573c03",
+      "name": "classify keyword-rules",
+      "start_ms": 0.2,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "Is SHP-9019 (OncoMab-400) affected by the recall? Also 3h warm reading.\nTwo questions on SHP-9019: (1) Is our lot affected by the NB-4419 recall? (2) The logger recorded 11.0C for 3.0 hours with no freeze\u2014is it safe to use?",
+        "gen_ai.output.messages": {
+          "requests": [
+            "excursion_assessment"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "1b2c86083aea2a15",
+      "parent_id": "0fcfd6299519a6e8",
+      "name": "execute_tool lookup_shipment",
+      "start_ms": 0.4,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_shipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9019"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "shipment_id": "SHP-9019",
+          "account_id": "ACC-013",
+          "product_id": "PRD-101",
+          "lot_id": "LOT-NB-4420",
+          "origin_hub": "IN-BLR",
+          "carrier": "BlueDart-Cold",
+          "quantity": 5,
+          "order_value_usd": 9250.0,
+          "ship_date": "2026-11-29",
+          "status": "DELIVERED_EXCURSION",
+          "subrogation_open": false,
+          "sensor_log_id": "SENS-9019",
+          "rerouted_to": null
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "fb9854357d0015f7",
+      "parent_id": "0fcfd6299519a6e8",
+      "name": "execute_tool lookup_product",
+      "start_ms": 0.5,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_product",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "product_id": "PRD-101"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "product_id": "PRD-101",
+          "name": "OncoMab-400 (Monoclonal Antibody)",
+          "product_class": "Biologic",
+          "band_c": [
+            2.0,
+            8.0
+          ],
+          "max_cumulative_excursion_hours": 12.0,
+          "unit_price_usd": 1850.0,
+          "is_controlled": false,
+          "regulatory_category": "Rx-ColdChain",
+          "handling_notes": "No freeze; below 0C is immediate terminal breach."
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "a3a4ba354a2a3e53",
+      "parent_id": "0fcfd6299519a6e8",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 0.6,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "LOT-NB-4420"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-4420",
+              "product_id": "PRD-101",
+              "hub": "IN-BLR",
+              "status": "RELEASED",
+              "expiry_date": "2027-08-31",
+              "usable_qty": 85,
+              "blocked_qty": 0,
+              "qa_notes": "Clean replacement lot available at Bengaluru hub."
+            }
+          ],
+          "released_usable_total": 85
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "36ccd7510f083bad",
+      "parent_id": "0fcfd6299519a6e8",
+      "name": "execute_tool lookup_sensor_log",
+      "start_ms": 0.7,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_sensor_log",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "sensor_log_id": "SENS-9019"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "sensor_log_id": "SENS-9019",
+          "shipment_id": "SHP-9019",
+          "required_band_c": [
+            2.0,
+            8.0
+          ],
+          "prior_lot_excursion_hours": 0.0,
+          "current_leg_excursion_hours": 3.0,
+          "min_recorded_c": 3.0,
+          "max_recorded_c": 11.0,
+          "sensor_status": "MINOR_EXCURSION",
+          "sample_readings_c": [
+            5.0,
+            3.0,
+            11.0,
+            5.0
+          ]
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "f6411f0b6ebf87a2",
+      "parent_id": "0fcfd6299519a6e8",
+      "name": "execute_tool lookup_account",
+      "start_ms": 0.7,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-013"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-013",
+          "name": "Apollo Chennai Proton Centre",
+          "type": "Hospital_Facility",
+          "parent_account_id": "ACC-001",
+          "tier": "Platinum",
+          "jurisdiction": "IN",
+          "licence_id": "IN-CDSCO-88422",
+          "licence_status": "ACTIVE",
+          "licence_expiry": "2027-11-30",
+          "licence_valid_today": true,
+          "verified_ship_to_address": "4/661 Dr Vikram Sarabhai Instronics, Chennai",
+          "contract_ref": "INHERIT_PARENT",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "5b8b600d1a57e5a0",
+      "parent_id": "0fcfd6299519a6e8",
+      "name": "reason_over_graph",
+      "start_ms": 0.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.graph.parents": [
+          "ACC-001"
+        ],
+        "northstar.graph.covered_by": [
+          "MSA-APOLLO-2025"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "ACTIVE until 2027-11-30",
+        "northstar.graph.controlled_product": false,
+        "northstar.graph.blocked_lot": false,
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "b422aa770a72db2c",
+      "parent_id": "0fcfd6299519a6e8",
+      "name": "assess_excursion",
+      "start_ms": 1.0,
+      "duration_ms": 0.0,
+      "attributes": {
+        "northstar.assessment.verdict": "WITHIN_BUDGET",
+        "northstar.assessment.reasons": [
+          "cumulative excursion 3.0h is inside the 12.0h budget, peak 11.0C is under the 15.0C ceiling, no freeze, no regional override"
+        ],
+        "northstar.assessment.steps": [
+          {
+            "check": "telemetry complete",
+            "sop": "SOP-01 v3.2 s2.4",
+            "saw": "sensor_status=MINOR_EXCURSION",
+            "ok": true
+          },
+          {
+            "check": "zero-tolerance freeze (2-8C biologics)",
+            "sop": "SOP-01 v3.2 s2.2",
+            "saw": "min 3.0C",
+            "ok": true
+          },
+          {
+            "check": "cumulative time vs stability budget",
+            "sop": "SOP-01 v3.2 s2.1, s2.3",
+            "saw": "0.0h upstream + 3.0h this leg = 3.0h, budget 12.0h",
+            "ok": true
+          },
+          {
+            "check": "peak temperature vs ceiling",
+            "sop": "Product Stability Handbook 2026",
+            "saw": "peak 11.0C, ceiling 15.0",
+            "ok": true
+          },
+          {
+            "check": "regional override (EU-GDP 4h)",
+            "sop": "SOP-06 v1.8 s2",
+            "saw": "jurisdiction IN, 3.0h",
+            "ok": true
+          },
+          {
+            "check": "gene therapy: any anomaly needs a QP",
+            "sop": "SOP-01 v3.2 s2.5",
+            "saw": "class Biologic, anomaly=True",
+            "ok": true
+          }
+        ],
+        "gen_ai.usage.input_tokens": 0
+      }
+    },
+    {
+      "span_id": "09f2809e06e80fd7",
+      "parent_id": "0fcfd6299519a6e8",
+      "name": "resolve_terms",
+      "start_ms": 1.1,
+      "duration_ms": 0.4,
+      "attributes": {
+        "northstar.terms": [
+          {
+            "matched": "warm reading",
+            "concept": "Excursion",
+            "prefLabel": "Excursion (ambiguous)",
+            "ambiguous": true,
+            "scopeNote": "MUST be classified from the sensor log and product record (SOP-01 v3.2), never from the customer's description.",
+            "resolved_to": "MinorExcursion",
+            "because": "classified from the sensor log (SOP-01 v3.2)"
+          }
+        ]
+      }
+    },
+    {
+      "span_id": "de81989f3a6e2ae8",
+      "parent_id": "0fcfd6299519a6e8",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 1.5,
+      "duration_ms": 83.7,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "send_clearance",
+          "shipment_id": "SHP-9019"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 83.6,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "4a836dd689a53957",
+      "parent_id": "0fcfd6299519a6e8",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 85.2,
+      "duration_ms": 55.7,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "escalate_ticket",
+          "target_staff_id": "STF-108"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 55.7,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "f6f208a5497e0da0",
+      "parent_id": "0fcfd6299519a6e8",
+      "name": "execute_tool escalate_ticket",
+      "start_ms": 141.0,
+      "duration_ms": 0.2,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "escalate_ticket",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "ticket_id": "TKT-2026-1020",
+          "target_staff_id": "STF-108",
+          "target_queue": "QA",
+          "priority": "P3",
+          "summary": "FYI: Customer inquiry mentions recalled LOT-NB-4419: log within 4h for CDSCO tracking",
+          "evidence_refs": [
+            "SHP-9019",
+            "LOT-NB-4420",
+            "ACC-013",
+            "SOP-01 v3.2 s2",
+            "SOP-06 v1.8 s3"
+          ]
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "ref": "ESC-0001",
+          "routed_to": "STF-108",
+          "queue": "QA",
+          "priority": "P3"
+        },
+        "northstar.tool.writes": true
+      }
+    }
+  ]
+}

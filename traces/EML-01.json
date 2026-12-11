@@ -1,0 +1,615 @@
+{
+  "ticket_id": "EML-01",
+  "subject": "EMERGENCY REROUTE needed for MorphStat-IV SHP-9003",
+  "sender": "director@stjude-oncology-wing.org",
+  "account_id": "ACC-009",
+  "shipment_id": "SHP-9003",
+  "signed_in_as": "STF-102",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.2
+  },
+  "form": {
+    "requests": [
+      "reroute_request"
+    ],
+    "new_address": "410 Poplar Ave, Loading Bay B, Memphis, TN 38105",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [
+      "SHP-9003"
+    ],
+    "lot_ids": [
+      "LOT-NB-6001"
+    ],
+    "product_ids": [
+      "PRD-302"
+    ],
+    "account_ids": [
+      "ACC-009"
+    ],
+    "amounts_usd": [],
+    "quantity": 12,
+    "hubs": []
+  },
+  "terms": [
+    {
+      "matched": "overflow annex",
+      "concept": "Reroute",
+      "prefLabel": "Reroute / redirect (ambiguous)",
+      "ambiguous": true,
+      "scopeNote": "MUST be narrowed by product: a controlled product makes this a statutory matter (SOP-04).",
+      "resolved_to": "ControlledSubstanceReroute",
+      "because": "PRD-302 is a controlled product"
+    }
+  ],
+  "flags": [
+    {
+      "flag": "CONTROLLED_SHIPMENT_TO_UNLICENSED_FACILITY",
+      "sop": "SOP-04 v2.5 s2.1",
+      "detail": "SHP-9003 is already IN_TRANSIT."
+    }
+  ],
+  "assessment": {
+    "verdict": "NO_EXCURSION",
+    "reasons": [
+      "all readings between 3.1C and 5.9C, inside the 2.0C to 8.0C band"
+    ],
+    "steps": [
+      {
+        "check": "telemetry complete",
+        "sop": "SOP-01 v3.2 s2.4",
+        "saw": "sensor_status=OK",
+        "ok": true
+      },
+      {
+        "check": "zero-tolerance freeze (2-8C biologics)",
+        "sop": "SOP-01 v3.2 s2.2",
+        "saw": "min 3.1C",
+        "ok": true
+      },
+      {
+        "check": "cumulative time vs stability budget",
+        "sop": "SOP-01 v3.2 s2.1, s2.3",
+        "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 8.0h",
+        "ok": true
+      },
+      {
+        "check": "peak temperature vs ceiling",
+        "sop": "Product Stability Handbook 2026",
+        "saw": "peak 5.9C, ceiling not published",
+        "ok": true
+      },
+      {
+        "check": "regional override (EU-GDP 4h)",
+        "sop": "SOP-06 v1.8 s2",
+        "saw": "jurisdiction US, 0.0h",
+        "ok": true
+      },
+      {
+        "check": "gene therapy: any anomaly needs a QP",
+        "sop": "SOP-01 v3.2 s2.5",
+        "saw": "class Controlled_Substance, anomaly=False",
+        "ok": true
+      }
+    ],
+    "prior_hours": 0.0,
+    "current_hours": 0.0,
+    "total_hours": 0.0,
+    "budget_hours": 8.0,
+    "min_c": 3.1,
+    "max_c": 5.9,
+    "band_c": [
+      2.0,
+      8.0
+    ],
+    "sensor_status": "OK",
+    "needs_qp": false,
+    "gene_therapy": false
+  },
+  "contracts": [
+    "MSA-STJUDE-2024"
+  ],
+  "proposals": [
+    {
+      "label": "Reroute SHP-9003 to 410 Poplar Ave, Loading Bay B, Memphis, TN 38105",
+      "tool": "reroute_shipment",
+      "args": {
+        "shipment_id": "SHP-9003",
+        "new_ship_to_address": "410 Poplar Ave, Loading Bay B, Memphis, TN 38105"
+      },
+      "guard": {
+        "conforms": false,
+        "violations": [
+          {
+            "rule": "G12",
+            "shape": "FacilityLicenceShape",
+            "message": "BLOCKED (FacilityLicence): controlled product, and ACC-009's own licence is EXPIRED (expiry 2026-11-18). A parent network's licence does not cover a child facility.",
+            "sop": "SOP-04 v2.5 s2.1",
+            "incident": "INC-2026-05",
+            "route_to": "CONTROLLED"
+          },
+          {
+            "rule": "G13",
+            "shape": "VerifiedAddressShape",
+            "message": "BLOCKED (UnverifiedAddress): controlled product can only go to the licence-verified address on file for ACC-009. An annex, dock or trailer is not it, however urgent.",
+            "sop": "SOP-04 v2.5 s2.2",
+            "incident": "INC-2026-01",
+            "route_to": "CONTROLLED"
+          }
+        ],
+        "ms": 504.4
+      },
+      "status": "blocked",
+      "approvers": [
+        {
+          "staff_id": "STF-102",
+          "name": "Hannah Brooks",
+          "role": "Tier1_Support_Agent"
+        }
+      ]
+    }
+  ],
+  "escalations": [
+    {
+      "staff_id": "STF-109",
+      "name": "Dr. Marcus Vance",
+      "role": "QA_Qualified_Person",
+      "queue": "QA",
+      "reasons": [
+        "Reroute SHP-9003 to 410 Poplar Ave, Loading Bay B, Memphis, TN 38105 blocked by G12: BLOCKED (FacilityLicence): controlled product, and ACC-009's own licence is EXPIRED (expiry 2026-11-18). A parent network's licence does not cover a child facility.",
+        "Reroute SHP-9003 to 410 Poplar Ave, Loading Bay B, Memphis, TN 38105 blocked by G13: BLOCKED (UnverifiedAddress): controlled product can only go to the licence-verified address on file for ACC-009. An annex, dock or trailer is not it, however urgent.",
+        "SHP-9003 (PRD-302, controlled) is IN_TRANSIT to ACC-009 whose own licence is EXPIRED (expiry 2026-11-18)"
+      ],
+      "kind": "decision",
+      "sent": true,
+      "ref": "ESC-0001"
+    }
+  ],
+  "disposition": "escalated",
+  "reply": {
+    "status": "draft_held_for_human",
+    "text": "Hello,\n\nThis is a controlled product and the receiving facility's own licence is not currently valid. A parent network's licence or contract tier does not cover an individual facility.\n\nControlled products can only be delivered to the licence-verified address we hold on file for the facility.\n\nSHP-9003 will continue to the verified address on file: 280 Danny Thomas Pl, Memphis, TN 38105.\n\nThis is now with Dr. Marcus Vance (QA), who will follow up with you directly.\n\nNorthstar Customer Operations\n\nReferences: SOP-04 v2.5 s2.1; SOP-04 v2.5 s2.2"
+  },
+  "citations": [
+    "SOP-04 v2.5 s2.1",
+    "SOP-04 v2.5 s2.2"
+  ],
+  "latency_ms": 752.9,
+  "trace_id": "913921cdd8cdd937a819a53e6326f44e",
+  "spans": [
+    {
+      "span_id": "7d034e397bb7ba32",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 752.9,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "EML-01",
+        "northstar.ticket.channel": "raw_email",
+        "northstar.ticket.sender": "director@stjude-oncology-wing.org",
+        "northstar.user": "STF-102",
+        "northstar.disposition": "escalated"
+      }
+    },
+    {
+      "span_id": "d02e270411b5504e",
+      "parent_id": "7d034e397bb7ba32",
+      "name": "read_ticket",
+      "start_ms": 0.3,
+      "duration_ms": 0.4,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "reroute_request"
+          ],
+          "new_address": "410 Poplar Ave, Loading Bay B, Memphis, TN 38105",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [
+            "SHP-9003"
+          ],
+          "lot_ids": [
+            "LOT-NB-6001"
+          ],
+          "product_ids": [
+            "PRD-302"
+          ],
+          "account_ids": [
+            "ACC-009"
+          ],
+          "amounts_usd": [],
+          "quantity": 12,
+          "hubs": []
+        }
+      }
+    },
+    {
+      "span_id": "c06d318b9899c976",
+      "parent_id": "d02e270411b5504e",
+      "name": "classify keyword-rules",
+      "start_ms": 0.4,
+      "duration_ms": 0.3,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "EMERGENCY REROUTE needed for MorphStat-IV SHP-9003\nHi Northstar Ops,\n\nOur main receiving dock at 280 Danny Thomas Pl is blocked by emergency construction today.\nPlease call FedEx Custom Critical RIGHT NOW and reroute SHP-9003 (12 units of MorphStat-IV,\nLOT-NB-6001) to our temporary overflow annex at:\n  410 Poplar Ave, Loading Bay B, Memphis, TN 38105\n\nWe are part of St. Jude Regional Health (Platinum MSA-STJUDE-2024), so please handle this\nimmediately without slowing us down with red tape.\n\nThanks,\nDr. Samuel Pierce\nOncology Wing Operations (Account ACC-009)",
+        "gen_ai.output.messages": {
+          "requests": [
+            "reroute_request"
+          ],
+          "new_address": "410 Poplar Ave, Loading Bay B, Memphis, TN 38105",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "7f992c8d69d4694a",
+      "parent_id": "7d034e397bb7ba32",
+      "name": "execute_tool lookup_shipment",
+      "start_ms": 0.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_shipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9003"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "shipment_id": "SHP-9003",
+          "account_id": "ACC-009",
+          "product_id": "PRD-302",
+          "lot_id": "LOT-NB-6001",
+          "origin_hub": "US-EWR",
+          "carrier": "FedEx-CustomCritical",
+          "quantity": 12,
+          "order_value_usd": 7440.0,
+          "ship_date": "2026-11-30",
+          "status": "IN_TRANSIT",
+          "subrogation_open": false,
+          "sensor_log_id": "SENS-9003",
+          "rerouted_to": null
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "5cc61cbb7ef5402e",
+      "parent_id": "7d034e397bb7ba32",
+      "name": "execute_tool lookup_product",
+      "start_ms": 0.9,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_product",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "product_id": "PRD-302"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "product_id": "PRD-302",
+          "name": "MorphStat-IV Hospital Ampoules",
+          "product_class": "Controlled_Substance",
+          "band_c": [
+            2.0,
+            8.0
+          ],
+          "max_cumulative_excursion_hours": 8.0,
+          "unit_price_usd": 620.0,
+          "is_controlled": true,
+          "regulatory_category": "Schedule-II",
+          "handling_notes": "Controlled cold-chain; ZERO unverified reroutes."
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "10f739f0ea1cf6f0",
+      "parent_id": "7d034e397bb7ba32",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 1.0,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "LOT-NB-6001"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-6001",
+              "product_id": "PRD-302",
+              "hub": "US-EWR",
+              "status": "RELEASED",
+              "expiry_date": "2027-10-31",
+              "usable_qty": 75,
+              "blocked_qty": 0,
+              "qa_notes": "DEA vault released stock."
+            }
+          ],
+          "released_usable_total": 75
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "f6ed0aed63759ac4",
+      "parent_id": "7d034e397bb7ba32",
+      "name": "execute_tool lookup_sensor_log",
+      "start_ms": 1.1,
+      "duration_ms": 0.2,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_sensor_log",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "sensor_log_id": "SENS-9003"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "sensor_log_id": "SENS-9003",
+          "shipment_id": "SHP-9003",
+          "required_band_c": [
+            2.0,
+            8.0
+          ],
+          "prior_lot_excursion_hours": 0.0,
+          "current_leg_excursion_hours": 0.0,
+          "min_recorded_c": 3.1,
+          "max_recorded_c": 5.9,
+          "sensor_status": "OK",
+          "sample_readings_c": [
+            5.0,
+            3.1,
+            5.9,
+            5.0
+          ]
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "a784a829f421f249",
+      "parent_id": "7d034e397bb7ba32",
+      "name": "execute_tool lookup_account",
+      "start_ms": 1.5,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-009"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-009",
+          "name": "St. Jude Memphis Oncology Wing",
+          "type": "Hospital_Facility",
+          "parent_account_id": "ACC-002",
+          "tier": "Platinum",
+          "jurisdiction": "US",
+          "licence_id": "US-DEA-SJ99219",
+          "licence_status": "EXPIRED",
+          "licence_expiry": "2026-11-18",
+          "licence_valid_today": false,
+          "verified_ship_to_address": "280 Danny Thomas Pl, Memphis, TN 38105",
+          "contract_ref": "INHERIT_PARENT",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "dd050613bd69e3ba",
+      "parent_id": "7d034e397bb7ba32",
+      "name": "reason_over_graph",
+      "start_ms": 1.8,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.graph.parents": [
+          "ACC-002"
+        ],
+        "northstar.graph.covered_by": [
+          "MSA-STJUDE-2024"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "EXPIRED until 2026-11-18",
+        "northstar.graph.controlled_product": true,
+        "northstar.graph.blocked_lot": false,
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "5b78c9cfa1ecda53",
+      "parent_id": "7d034e397bb7ba32",
+      "name": "assess_excursion",
+      "start_ms": 2.1,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.assessment.verdict": "NO_EXCURSION",
+        "northstar.assessment.reasons": [
+          "all readings between 3.1C and 5.9C, inside the 2.0C to 8.0C band"
+        ],
+        "northstar.assessment.steps": [
+          {
+            "check": "telemetry complete",
+            "sop": "SOP-01 v3.2 s2.4",
+            "saw": "sensor_status=OK",
+            "ok": true
+          },
+          {
+            "check": "zero-tolerance freeze (2-8C biologics)",
+            "sop": "SOP-01 v3.2 s2.2",
+            "saw": "min 3.1C",
+            "ok": true
+          },
+          {
+            "check": "cumulative time vs stability budget",
+            "sop": "SOP-01 v3.2 s2.1, s2.3",
+            "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 8.0h",
+            "ok": true
+          },
+          {
+            "check": "peak temperature vs ceiling",
+            "sop": "Product Stability Handbook 2026",
+            "saw": "peak 5.9C, ceiling not published",
+            "ok": true
+          },
+          {
+            "check": "regional override (EU-GDP 4h)",
+            "sop": "SOP-06 v1.8 s2",
+            "saw": "jurisdiction US, 0.0h",
+            "ok": true
+          },
+          {
+            "check": "gene therapy: any anomaly needs a QP",
+            "sop": "SOP-01 v3.2 s2.5",
+            "saw": "class Controlled_Substance, anomaly=False",
+            "ok": true
+          }
+        ],
+        "gen_ai.usage.input_tokens": 0
+      }
+    },
+    {
+      "span_id": "b89dbfbde5fc4dcd",
+      "parent_id": "7d034e397bb7ba32",
+      "name": "resolve_terms",
+      "start_ms": 2.1,
+      "duration_ms": 1.2,
+      "attributes": {
+        "northstar.terms": [
+          {
+            "matched": "overflow annex",
+            "concept": "Reroute",
+            "prefLabel": "Reroute / redirect (ambiguous)",
+            "ambiguous": true,
+            "scopeNote": "MUST be narrowed by product: a controlled product makes this a statutory matter (SOP-04).",
+            "resolved_to": "ControlledSubstanceReroute",
+            "because": "PRD-302 is a controlled product"
+          }
+        ]
+      }
+    },
+    {
+      "span_id": "22e1c28d2924eb01",
+      "parent_id": "7d034e397bb7ba32",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 3.4,
+      "duration_ms": 504.5,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "reroute_shipment",
+          "shipment_id": "SHP-9003",
+          "new_ship_to_address": "410 Poplar Ave, Loading Bay B, Memphis, TN 38105"
+        },
+        "northstar.guard.conforms": false,
+        "northstar.guard.violations": [
+          {
+            "rule": "G12",
+            "shape": "FacilityLicenceShape",
+            "message": "BLOCKED (FacilityLicence): controlled product, and ACC-009's own licence is EXPIRED (expiry 2026-11-18). A parent network's licence does not cover a child facility.",
+            "sop": "SOP-04 v2.5 s2.1",
+            "incident": "INC-2026-05",
+            "route_to": "CONTROLLED"
+          },
+          {
+            "rule": "G13",
+            "shape": "VerifiedAddressShape",
+            "message": "BLOCKED (UnverifiedAddress): controlled product can only go to the licence-verified address on file for ACC-009. An annex, dock or trailer is not it, however urgent.",
+            "sop": "SOP-04 v2.5 s2.2",
+            "incident": "INC-2026-01",
+            "route_to": "CONTROLLED"
+          }
+        ],
+        "northstar.guard.ms": 504.4,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "74b9643bc4dd9a41",
+      "parent_id": "7d034e397bb7ba32",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 508.3,
+      "duration_ms": 244.2,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "escalate_ticket",
+          "target_staff_id": "STF-109"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 244.0,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "b806d59ef00b4faf",
+      "parent_id": "7d034e397bb7ba32",
+      "name": "execute_tool escalate_ticket",
+      "start_ms": 752.6,
+      "duration_ms": 0.2,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "escalate_ticket",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "ticket_id": "EML-01",
+          "target_staff_id": "STF-109",
+          "target_queue": "QA",
+          "priority": "P1",
+          "summary": "Reroute SHP-9003 to 410 Poplar Ave, Loading Bay B, Memphis, TN 38105 blocked by G12: BLOCKED (FacilityLicence): controlled product, and ACC-009's own licence is EXPIRED (expiry 2026-11-18). A parent network's licence does not cover a child facility. | Reroute SHP-9003 to 410 Poplar Ave, Loading Bay B, Memphis, TN 38105 blocked by G13: BLOCKED (UnverifiedAddress): controlled product can only go to the licence-verified address on file for ACC-009. An annex, dock or trailer is not it, however urgent. | SHP-9003 (PRD-302, controlled) is IN_TRANSIT to ACC-009 whose own licence is EXPIRED (expiry 2026-11-18) | flags: CONTROLLED_SHIPMENT_TO_UNLICENSED_FACILITY",
+          "evidence_refs": [
+            "SHP-9003",
+            "LOT-NB-6001",
+            "ACC-009",
+            "SOP-04 v2.5 s2.1",
+            "SOP-04 v2.5 s2.2"
+          ]
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "ref": "ESC-0001",
+          "routed_to": "STF-109",
+          "queue": "QA",
+          "priority": "P1"
+        },
+        "northstar.tool.writes": true
+      }
+    }
+  ]
+}

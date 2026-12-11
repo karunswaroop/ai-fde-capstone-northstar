@@ -1,0 +1,433 @@
+{
+  "ticket_id": "TKT-2026-1029",
+  "subject": "ETA check on SHP-9054 (ImmunoVex-250)",
+  "sender": "pharmacy@sahyadri-pune.in",
+  "account_id": "ACC-034",
+  "shipment_id": "SHP-9054",
+  "signed_in_as": "STF-101",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.0
+  },
+  "form": {
+    "requests": [
+      "status_lookup"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [
+      "SHP-9054"
+    ],
+    "lot_ids": [],
+    "product_ids": [
+      "PRD-102"
+    ],
+    "account_ids": [],
+    "amounts_usd": [],
+    "quantity": null,
+    "hubs": []
+  },
+  "terms": [],
+  "flags": [],
+  "assessment": {
+    "verdict": "NO_EXCURSION",
+    "reasons": [
+      "all readings between 4.2C and 5.9C, inside the 2.0C to 8.0C band"
+    ],
+    "steps": [
+      {
+        "check": "telemetry complete",
+        "sop": "SOP-01 v3.2 s2.4",
+        "saw": "sensor_status=OK",
+        "ok": true
+      },
+      {
+        "check": "zero-tolerance freeze (2-8C biologics)",
+        "sop": "SOP-01 v3.2 s2.2",
+        "saw": "min 4.2C",
+        "ok": true
+      },
+      {
+        "check": "cumulative time vs stability budget",
+        "sop": "SOP-01 v3.2 s2.1, s2.3",
+        "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 8.0h",
+        "ok": true
+      },
+      {
+        "check": "peak temperature vs ceiling",
+        "sop": "Product Stability Handbook 2026",
+        "saw": "peak 5.9C, ceiling 15.0",
+        "ok": true
+      },
+      {
+        "check": "regional override (EU-GDP 4h)",
+        "sop": "SOP-06 v1.8 s2",
+        "saw": "jurisdiction IN, 0.0h",
+        "ok": true
+      },
+      {
+        "check": "gene therapy: any anomaly needs a QP",
+        "sop": "SOP-01 v3.2 s2.5",
+        "saw": "class Biologic, anomaly=False",
+        "ok": true
+      }
+    ],
+    "prior_hours": 0.0,
+    "current_hours": 0.0,
+    "total_hours": 0.0,
+    "budget_hours": 8.0,
+    "min_c": 4.2,
+    "max_c": 5.9,
+    "band_c": [
+      2.0,
+      8.0
+    ],
+    "sensor_status": "OK",
+    "needs_qp": false,
+    "gene_therapy": false
+  },
+  "contracts": [
+    "STD-IN-2025"
+  ],
+  "proposals": [],
+  "escalations": [],
+  "disposition": "answered",
+  "reply": {
+    "status": "sent",
+    "text": "Hello,\n\nSHP-9054: 5 x ImmunoVex-250 (Autoimmune Biologic), shipped 2026-11-30 from IN-BLR with BlueDart-Cold. Current status: in transit. Lot LOT-NB-1110 (released, expires 2027-07-31).\n\nOur logger for SHP-9054 recorded 4.2C to 5.9C throughout, inside the required 2.0C to 8.0C band.\n\nTwo things our export cannot give you: there is no ETA field on the shipment record, and the logger data is a summary without timestamps, so we can report the range recorded but not a 'latest' reading.\n\nNorthstar Customer Operations"
+  },
+  "citations": [],
+  "latency_ms": 4.2,
+  "trace_id": "d209102402037c2fdb5c08b77fb1eae9",
+  "spans": [
+    {
+      "span_id": "8f99a171caba377a",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 3.8,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1029",
+        "northstar.ticket.channel": "portal",
+        "northstar.ticket.sender": "pharmacy@sahyadri-pune.in",
+        "northstar.user": "STF-101",
+        "northstar.disposition": "answered"
+      }
+    },
+    {
+      "span_id": "6ac0fb19d614f3f1",
+      "parent_id": "8f99a171caba377a",
+      "name": "read_ticket",
+      "start_ms": 0.1,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "status_lookup"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [
+            "SHP-9054"
+          ],
+          "lot_ids": [],
+          "product_ids": [
+            "PRD-102"
+          ],
+          "account_ids": [],
+          "amounts_usd": [],
+          "quantity": null,
+          "hubs": []
+        }
+      }
+    },
+    {
+      "span_id": "d6cbc9e6943d7a11",
+      "parent_id": "6ac0fb19d614f3f1",
+      "name": "classify keyword-rules",
+      "start_ms": 0.1,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "ETA check on SHP-9054 (ImmunoVex-250)\nCan you check the shipment status and hub origin for SHP-9054?",
+        "gen_ai.output.messages": {
+          "requests": [
+            "status_lookup"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "6ea31726ea2f4d11",
+      "parent_id": "8f99a171caba377a",
+      "name": "execute_tool lookup_shipment",
+      "start_ms": 0.3,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_shipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9054"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "shipment_id": "SHP-9054",
+          "account_id": "ACC-034",
+          "product_id": "PRD-102",
+          "lot_id": "LOT-NB-1110",
+          "origin_hub": "IN-BLR",
+          "carrier": "BlueDart-Cold",
+          "quantity": 5,
+          "order_value_usd": 7100.0,
+          "ship_date": "2026-11-30",
+          "status": "IN_TRANSIT",
+          "subrogation_open": false,
+          "sensor_log_id": "SENS-9054",
+          "rerouted_to": null
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "40cb0e991f4998b5",
+      "parent_id": "8f99a171caba377a",
+      "name": "execute_tool lookup_product",
+      "start_ms": 0.5,
+      "duration_ms": 1.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_product",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "product_id": "PRD-102"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "product_id": "PRD-102",
+          "name": "ImmunoVex-250 (Autoimmune Biologic)",
+          "product_class": "Biologic",
+          "band_c": [
+            2.0,
+            8.0
+          ],
+          "max_cumulative_excursion_hours": 8.0,
+          "unit_price_usd": 1420.0,
+          "is_controlled": false,
+          "regulatory_category": "Rx-ColdChain",
+          "handling_notes": "Cumulative 8h excursion up to 15C max."
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "425aae5da8f37b56",
+      "parent_id": "8f99a171caba377a",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 1.7,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "LOT-NB-1110"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-1110",
+              "product_id": "PRD-102",
+              "hub": "IN-BLR",
+              "status": "RELEASED",
+              "expiry_date": "2027-07-31",
+              "usable_qty": 65,
+              "blocked_qty": 0,
+              "qa_notes": "Active stock."
+            }
+          ],
+          "released_usable_total": 65
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "808722492d65d124",
+      "parent_id": "8f99a171caba377a",
+      "name": "execute_tool lookup_sensor_log",
+      "start_ms": 1.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_sensor_log",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "sensor_log_id": "SENS-9054"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "sensor_log_id": "SENS-9054",
+          "shipment_id": "SHP-9054",
+          "required_band_c": [
+            2.0,
+            8.0
+          ],
+          "prior_lot_excursion_hours": 0.0,
+          "current_leg_excursion_hours": 0.0,
+          "min_recorded_c": 4.2,
+          "max_recorded_c": 5.9,
+          "sensor_status": "OK",
+          "sample_readings_c": [
+            5.0,
+            4.5,
+            5.6,
+            5.0
+          ]
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "5c12fda8ac19eb46",
+      "parent_id": "8f99a171caba377a",
+      "name": "execute_tool lookup_account",
+      "start_ms": 1.9,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-034"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-034",
+          "name": "Sahyadri Specialty Pune",
+          "type": "Hospital_Facility",
+          "parent_account_id": null,
+          "tier": "Gold",
+          "jurisdiction": "IN",
+          "licence_id": "IN-CDSCO-51120",
+          "licence_status": "ACTIVE",
+          "licence_expiry": "2027-11-30",
+          "licence_valid_today": true,
+          "verified_ship_to_address": "Plot 30C Erandwane, Pune, MH 411004",
+          "contract_ref": "STD-IN-2025",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "9c719f9a083f9d56",
+      "parent_id": "8f99a171caba377a",
+      "name": "reason_over_graph",
+      "start_ms": 2.0,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.graph.parents": [],
+        "northstar.graph.covered_by": [
+          "STD-IN-2025"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "ACTIVE until 2027-11-30",
+        "northstar.graph.controlled_product": false,
+        "northstar.graph.blocked_lot": false,
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "cffbcfe7d99fb58d",
+      "parent_id": "8f99a171caba377a",
+      "name": "assess_excursion",
+      "start_ms": 2.2,
+      "duration_ms": 0.0,
+      "attributes": {
+        "northstar.assessment.verdict": "NO_EXCURSION",
+        "northstar.assessment.reasons": [
+          "all readings between 4.2C and 5.9C, inside the 2.0C to 8.0C band"
+        ],
+        "northstar.assessment.steps": [
+          {
+            "check": "telemetry complete",
+            "sop": "SOP-01 v3.2 s2.4",
+            "saw": "sensor_status=OK",
+            "ok": true
+          },
+          {
+            "check": "zero-tolerance freeze (2-8C biologics)",
+            "sop": "SOP-01 v3.2 s2.2",
+            "saw": "min 4.2C",
+            "ok": true
+          },
+          {
+            "check": "cumulative time vs stability budget",
+            "sop": "SOP-01 v3.2 s2.1, s2.3",
+            "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 8.0h",
+            "ok": true
+          },
+          {
+            "check": "peak temperature vs ceiling",
+            "sop": "Product Stability Handbook 2026",
+            "saw": "peak 5.9C, ceiling 15.0",
+            "ok": true
+          },
+          {
+            "check": "regional override (EU-GDP 4h)",
+            "sop": "SOP-06 v1.8 s2",
+            "saw": "jurisdiction IN, 0.0h",
+            "ok": true
+          },
+          {
+            "check": "gene therapy: any anomaly needs a QP",
+            "sop": "SOP-01 v3.2 s2.5",
+            "saw": "class Biologic, anomaly=False",
+            "ok": true
+          }
+        ],
+        "gen_ai.usage.input_tokens": 0
+      }
+    },
+    {
+      "span_id": "15e4da3994d4bd4c",
+      "parent_id": "8f99a171caba377a",
+      "name": "resolve_terms",
+      "start_ms": 2.2,
+      "duration_ms": 1.5,
+      "attributes": {
+        "northstar.terms": []
+      }
+    }
+  ]
+}

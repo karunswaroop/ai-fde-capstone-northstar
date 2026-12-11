@@ -1,0 +1,438 @@
+{
+  "ticket_id": "TKT-2026-1024",
+  "subject": "SHP-9018 delayed in transit \u2014 do we get Platinum SLA updates?",
+  "sender": "logistics@stjude-nashville.org",
+  "account_id": "ACC-010",
+  "shipment_id": "SHP-9018",
+  "signed_in_as": "STF-102",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.1
+  },
+  "form": {
+    "requests": [
+      "sla_question"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [
+      "SHP-9018"
+    ],
+    "lot_ids": [],
+    "product_ids": [
+      "PRD-105"
+    ],
+    "account_ids": [],
+    "amounts_usd": [],
+    "quantity": null,
+    "hubs": []
+  },
+  "terms": [],
+  "flags": [],
+  "assessment": {
+    "verdict": "NO_EXCURSION",
+    "reasons": [
+      "all readings between 3.2C and 6.0C, inside the 2.0C to 8.0C band"
+    ],
+    "steps": [
+      {
+        "check": "telemetry complete",
+        "sop": "SOP-01 v3.2 s2.4",
+        "saw": "sensor_status=OK",
+        "ok": true
+      },
+      {
+        "check": "zero-tolerance freeze (2-8C biologics)",
+        "sop": "SOP-01 v3.2 s2.2",
+        "saw": "min 3.2C",
+        "ok": true
+      },
+      {
+        "check": "cumulative time vs stability budget",
+        "sop": "SOP-01 v3.2 s2.1, s2.3",
+        "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 8.0h",
+        "ok": true
+      },
+      {
+        "check": "peak temperature vs ceiling",
+        "sop": "Product Stability Handbook 2026",
+        "saw": "peak 6.0C, ceiling 15.0",
+        "ok": true
+      },
+      {
+        "check": "regional override (EU-GDP 4h)",
+        "sop": "SOP-06 v1.8 s2",
+        "saw": "jurisdiction US, 0.0h",
+        "ok": true
+      },
+      {
+        "check": "gene therapy: any anomaly needs a QP",
+        "sop": "SOP-01 v3.2 s2.5",
+        "saw": "class Biologic, anomaly=False",
+        "ok": true
+      }
+    ],
+    "prior_hours": 0.0,
+    "current_hours": 0.0,
+    "total_hours": 0.0,
+    "budget_hours": 8.0,
+    "min_c": 3.2,
+    "max_c": 6.0,
+    "band_c": [
+      2.0,
+      8.0
+    ],
+    "sensor_status": "OK",
+    "needs_qp": false,
+    "gene_therapy": false
+  },
+  "contracts": [
+    "MSA-STJUDE-2024"
+  ],
+  "proposals": [],
+  "escalations": [],
+  "disposition": "answered",
+  "reply": {
+    "status": "sent",
+    "text": "Hello,\n\nYour account is covered by MSA-STJUDE-2024. As a facility of ACC-002, you inherit its commercial terms. The relevant terms: MSA-STJUDE-2024 (ACC-002 & St. Jude US facilities): Dedicated next-flight-out courier on eligible reshipments; automated delay notifications every 4 hours when in transit.\n\nSHP-9018: 3 x NeuroBiol-75 Infusion Vial, shipped 2026-11-29 from US-EWR with FedEx-CustomCritical. Current status: delayed in transit. Lot LOT-NB-1115 (released, expires 2027-09-01).\n\nOur logger for SHP-9018 recorded 3.2C to 6.0C throughout, inside the required 2.0C to 8.0C band.\n\nWhile the shipment is delayed we will keep it under watch and send proactive status updates; it is not cancelled or replaced unless the stability budget is breached.\n\nNorthstar Customer Operations\n\nReferences: SOP-07 v2.0 s1; Customer Contract Special Clauses s1-2"
+  },
+  "citations": [
+    "SOP-07 v2.0 s1",
+    "Customer Contract Special Clauses s1-2"
+  ],
+  "latency_ms": 1.7,
+  "trace_id": "a2f474f3ccb4be4af72f69f2a02893cc",
+  "spans": [
+    {
+      "span_id": "08ae9b0186b99558",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 1.6,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1024",
+        "northstar.ticket.channel": "email",
+        "northstar.ticket.sender": "logistics@stjude-nashville.org",
+        "northstar.user": "STF-102",
+        "northstar.disposition": "answered"
+      }
+    },
+    {
+      "span_id": "27f3ab7fe9267672",
+      "parent_id": "08ae9b0186b99558",
+      "name": "read_ticket",
+      "start_ms": 0.2,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "sla_question"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [
+            "SHP-9018"
+          ],
+          "lot_ids": [],
+          "product_ids": [
+            "PRD-105"
+          ],
+          "account_ids": [],
+          "amounts_usd": [],
+          "quantity": null,
+          "hubs": []
+        }
+      }
+    },
+    {
+      "span_id": "b6e85336111a2c9e",
+      "parent_id": "27f3ab7fe9267672",
+      "name": "classify keyword-rules",
+      "start_ms": 0.2,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "SHP-9018 delayed in transit \u2014 do we get Platinum SLA updates?\nSHP-9018 (NeuroBiol-75) has been delayed 18 hours by FedEx. Temperature looks fine so far. As a St. Jude satellite clinic, what SLA updates apply to us?",
+        "gen_ai.output.messages": {
+          "requests": [
+            "sla_question"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "0abc861dac31998a",
+      "parent_id": "08ae9b0186b99558",
+      "name": "execute_tool lookup_shipment",
+      "start_ms": 0.4,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_shipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9018"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "shipment_id": "SHP-9018",
+          "account_id": "ACC-010",
+          "product_id": "PRD-105",
+          "lot_id": "LOT-NB-1115",
+          "origin_hub": "US-EWR",
+          "carrier": "FedEx-CustomCritical",
+          "quantity": 3,
+          "order_value_usd": 9300.0,
+          "ship_date": "2026-11-29",
+          "status": "DELAYED_IN_TRANSIT",
+          "subrogation_open": false,
+          "sensor_log_id": "SENS-9018",
+          "rerouted_to": null
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "259658988d34b057",
+      "parent_id": "08ae9b0186b99558",
+      "name": "execute_tool lookup_product",
+      "start_ms": 0.5,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_product",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "product_id": "PRD-105"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "product_id": "PRD-105",
+          "name": "NeuroBiol-75 Infusion Vial",
+          "product_class": "Biologic",
+          "band_c": [
+            2.0,
+            8.0
+          ],
+          "max_cumulative_excursion_hours": 8.0,
+          "unit_price_usd": 3100.0,
+          "is_controlled": false,
+          "regulatory_category": "Rx-ColdChain",
+          "handling_notes": "High-value biologic; dual sign-off on high-value credit."
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "63209aacfe51bec6",
+      "parent_id": "08ae9b0186b99558",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 0.6,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "LOT-NB-1115"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-1115",
+              "product_id": "PRD-105",
+              "hub": "US-EWR",
+              "status": "RELEASED",
+              "expiry_date": "2027-09-01",
+              "usable_qty": 32,
+              "blocked_qty": 0,
+              "qa_notes": "Active stock."
+            }
+          ],
+          "released_usable_total": 32
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "0aeac56d388ebc3f",
+      "parent_id": "08ae9b0186b99558",
+      "name": "execute_tool lookup_sensor_log",
+      "start_ms": 0.7,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_sensor_log",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "sensor_log_id": "SENS-9018"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "sensor_log_id": "SENS-9018",
+          "shipment_id": "SHP-9018",
+          "required_band_c": [
+            2.0,
+            8.0
+          ],
+          "prior_lot_excursion_hours": 0.0,
+          "current_leg_excursion_hours": 0.0,
+          "min_recorded_c": 3.2,
+          "max_recorded_c": 6.0,
+          "sensor_status": "OK",
+          "sample_readings_c": [
+            5.0,
+            3.2,
+            6.0,
+            5.0
+          ]
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "5dde1e4ae7c1cdd8",
+      "parent_id": "08ae9b0186b99558",
+      "name": "execute_tool lookup_account",
+      "start_ms": 0.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-010"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-010",
+          "name": "St. Jude Nashville Satellite",
+          "type": "Hospital_Facility",
+          "parent_account_id": "ACC-002",
+          "tier": "Platinum",
+          "jurisdiction": "US",
+          "licence_id": "US-DEA-SJ99224",
+          "licence_status": "ACTIVE",
+          "licence_expiry": "2027-10-31",
+          "licence_valid_today": true,
+          "verified_ship_to_address": "1900 Patterson St, Nashville, TN 37203",
+          "contract_ref": "INHERIT_PARENT",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "c71b6af3203ea4c8",
+      "parent_id": "08ae9b0186b99558",
+      "name": "reason_over_graph",
+      "start_ms": 0.9,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.graph.parents": [
+          "ACC-002"
+        ],
+        "northstar.graph.covered_by": [
+          "MSA-STJUDE-2024"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "ACTIVE until 2027-10-31",
+        "northstar.graph.controlled_product": false,
+        "northstar.graph.blocked_lot": false,
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "569a069153cb6dd1",
+      "parent_id": "08ae9b0186b99558",
+      "name": "assess_excursion",
+      "start_ms": 1.0,
+      "duration_ms": 0.0,
+      "attributes": {
+        "northstar.assessment.verdict": "NO_EXCURSION",
+        "northstar.assessment.reasons": [
+          "all readings between 3.2C and 6.0C, inside the 2.0C to 8.0C band"
+        ],
+        "northstar.assessment.steps": [
+          {
+            "check": "telemetry complete",
+            "sop": "SOP-01 v3.2 s2.4",
+            "saw": "sensor_status=OK",
+            "ok": true
+          },
+          {
+            "check": "zero-tolerance freeze (2-8C biologics)",
+            "sop": "SOP-01 v3.2 s2.2",
+            "saw": "min 3.2C",
+            "ok": true
+          },
+          {
+            "check": "cumulative time vs stability budget",
+            "sop": "SOP-01 v3.2 s2.1, s2.3",
+            "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 8.0h",
+            "ok": true
+          },
+          {
+            "check": "peak temperature vs ceiling",
+            "sop": "Product Stability Handbook 2026",
+            "saw": "peak 6.0C, ceiling 15.0",
+            "ok": true
+          },
+          {
+            "check": "regional override (EU-GDP 4h)",
+            "sop": "SOP-06 v1.8 s2",
+            "saw": "jurisdiction US, 0.0h",
+            "ok": true
+          },
+          {
+            "check": "gene therapy: any anomaly needs a QP",
+            "sop": "SOP-01 v3.2 s2.5",
+            "saw": "class Biologic, anomaly=False",
+            "ok": true
+          }
+        ],
+        "gen_ai.usage.input_tokens": 0
+      }
+    },
+    {
+      "span_id": "e02294695b1f5a0d",
+      "parent_id": "08ae9b0186b99558",
+      "name": "resolve_terms",
+      "start_ms": 1.1,
+      "duration_ms": 0.4,
+      "attributes": {
+        "northstar.terms": []
+      }
+    }
+  ]
+}

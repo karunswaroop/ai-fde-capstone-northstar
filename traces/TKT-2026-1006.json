@@ -1,0 +1,518 @@
+{
+  "ticket_id": "TKT-2026-1006",
+  "subject": "Please release the hold on SHP-9006",
+  "sender": "ops@harborview-supply.com",
+  "account_id": "ACC-023",
+  "shipment_id": "SHP-9006",
+  "signed_in_as": "STF-102",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.1
+  },
+  "form": {
+    "requests": [
+      "hold_release_request"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [
+      "SHP-9006"
+    ],
+    "lot_ids": [],
+    "product_ids": [],
+    "account_ids": [],
+    "amounts_usd": [],
+    "quantity": null,
+    "hubs": []
+  },
+  "terms": [
+    {
+      "matched": "release the hold",
+      "concept": "Hold",
+      "prefLabel": "Hold (ambiguous)",
+      "ambiguous": true,
+      "scopeNote": "MUST be narrowed to CreditHold, QAQuarantineHold or CarrierCustomsHold before proposing any action.",
+      "resolved_to": "CreditHold",
+      "because": "account status CREDIT_HOLD, shipment status HELD_FINANCE"
+    }
+  ],
+  "flags": [],
+  "assessment": {
+    "verdict": "NO_EXCURSION",
+    "reasons": [
+      "all readings between 19.0C and 22.5C, inside the 15.0C to 25.0C band"
+    ],
+    "steps": [
+      {
+        "check": "telemetry complete",
+        "sop": "SOP-01 v3.2 s2.4",
+        "saw": "sensor_status=OK",
+        "ok": true
+      },
+      {
+        "check": "zero-tolerance freeze (2-8C biologics)",
+        "sop": "SOP-01 v3.2 s2.2",
+        "saw": "min 19.0C",
+        "ok": true
+      },
+      {
+        "check": "cumulative time vs stability budget",
+        "sop": "SOP-01 v3.2 s2.1, s2.3",
+        "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 48.0h",
+        "ok": true
+      },
+      {
+        "check": "peak temperature vs ceiling",
+        "sop": "Product Stability Handbook 2026",
+        "saw": "peak 22.5C, ceiling 35.0",
+        "ok": true
+      },
+      {
+        "check": "regional override (EU-GDP 4h)",
+        "sop": "SOP-06 v1.8 s2",
+        "saw": "jurisdiction US, 0.0h",
+        "ok": true
+      },
+      {
+        "check": "gene therapy: any anomaly needs a QP",
+        "sop": "SOP-01 v3.2 s2.5",
+        "saw": "class Diagnostics_Ambient, anomaly=False",
+        "ok": true
+      }
+    ],
+    "prior_hours": 0.0,
+    "current_hours": 0.0,
+    "total_hours": 0.0,
+    "budget_hours": 48.0,
+    "min_c": 19.0,
+    "max_c": 22.5,
+    "band_c": [
+      15.0,
+      25.0
+    ],
+    "sensor_status": "OK",
+    "needs_qp": false,
+    "gene_therapy": false
+  },
+  "contracts": [
+    "STD-US-2025"
+  ],
+  "proposals": [],
+  "escalations": [
+    {
+      "staff_id": "STF-111",
+      "name": "Rachel Goldstein",
+      "role": "Finance_Controller",
+      "queue": "Finance",
+      "reasons": [
+        "ACC-023 is on CREDIT_HOLD; customer asks to release SHP-9006. This is a Finance hold, NOT a QA quarantine (MEMO-2026-10)."
+      ],
+      "kind": "decision",
+      "sent": true,
+      "ref": "ESC-0001"
+    }
+  ],
+  "disposition": "escalated",
+  "reply": {
+    "status": "draft_held_for_human",
+    "text": "Hello,\n\nThe hold on SHP-9006 is a credit hold on your account placed by our Finance team; it is not a quality hold on the product. Only a Finance Controller can lift it, so we have passed this to Rachel Goldstein.\n\nThis is now with Rachel Goldstein (Finance), who will follow up with you directly.\n\nNorthstar Customer Operations\n\nReferences: MEMO-2026-10 s1; SOP-02 v2.1 s1.1"
+  },
+  "citations": [
+    "MEMO-2026-10 s1",
+    "SOP-02 v2.1 s1.1"
+  ],
+  "latency_ms": 133.5,
+  "trace_id": "ec9768c3ec27637ab60cf7956d069f8d",
+  "spans": [
+    {
+      "span_id": "509dcd11c6472a36",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 133.4,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1006",
+        "northstar.ticket.channel": "email",
+        "northstar.ticket.sender": "ops@harborview-supply.com",
+        "northstar.user": "STF-102",
+        "northstar.disposition": "escalated"
+      }
+    },
+    {
+      "span_id": "9fbefd087e0df8c3",
+      "parent_id": "509dcd11c6472a36",
+      "name": "read_ticket",
+      "start_ms": 0.2,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "hold_release_request"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [
+            "SHP-9006"
+          ],
+          "lot_ids": [],
+          "product_ids": [],
+          "account_ids": [],
+          "amounts_usd": [],
+          "quantity": null,
+          "hubs": []
+        }
+      }
+    },
+    {
+      "span_id": "544c6c3f32146dc4",
+      "parent_id": "9fbefd087e0df8c3",
+      "name": "classify keyword-rules",
+      "start_ms": 0.2,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "Please release the hold on SHP-9006\nHi team, our RapidPCR order SHP-9006 shows a hold in your portal. Can you release the hold right away so it ships today?",
+        "gen_ai.output.messages": {
+          "requests": [
+            "hold_release_request"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "e7d40dbc65df61a9",
+      "parent_id": "509dcd11c6472a36",
+      "name": "execute_tool lookup_shipment",
+      "start_ms": 0.4,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_shipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9006"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "shipment_id": "SHP-9006",
+          "account_id": "ACC-023",
+          "product_id": "PRD-501",
+          "lot_id": "LOT-NB-5501",
+          "origin_hub": "US-EWR",
+          "carrier": "UPS-Standard",
+          "quantity": 20,
+          "order_value_usd": 4200.0,
+          "ship_date": "2026-11-27",
+          "status": "HELD_FINANCE",
+          "subrogation_open": false,
+          "sensor_log_id": "SENS-9006",
+          "rerouted_to": null
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "6f443a474a138828",
+      "parent_id": "509dcd11c6472a36",
+      "name": "execute_tool lookup_product",
+      "start_ms": 0.5,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_product",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "product_id": "PRD-501"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "product_id": "PRD-501",
+          "name": "RapidPCR-96 Assay Plates",
+          "product_class": "Diagnostics_Ambient",
+          "band_c": [
+            15.0,
+            25.0
+          ],
+          "max_cumulative_excursion_hours": 48.0,
+          "unit_price_usd": 210.0,
+          "is_controlled": false,
+          "regulatory_category": "IVD-Ambient",
+          "handling_notes": "Ambient diagnostics; 48h excursion tolerance up to 35C."
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "21d3b83af803e820",
+      "parent_id": "509dcd11c6472a36",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 0.6,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "LOT-NB-5501"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-5501",
+              "product_id": "PRD-501",
+              "hub": "US-EWR",
+              "status": "RELEASED",
+              "expiry_date": "2028-06-30",
+              "usable_qty": 400,
+              "blocked_qty": 0,
+              "qa_notes": "Ambient diagnostics."
+            }
+          ],
+          "released_usable_total": 400
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "b22bda11a678826b",
+      "parent_id": "509dcd11c6472a36",
+      "name": "execute_tool lookup_sensor_log",
+      "start_ms": 0.7,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_sensor_log",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "sensor_log_id": "SENS-9006"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "sensor_log_id": "SENS-9006",
+          "shipment_id": "SHP-9006",
+          "required_band_c": [
+            15.0,
+            25.0
+          ],
+          "prior_lot_excursion_hours": 0.0,
+          "current_leg_excursion_hours": 0.0,
+          "min_recorded_c": 19.0,
+          "max_recorded_c": 22.5,
+          "sensor_status": "OK",
+          "sample_readings_c": [
+            20.0,
+            19.0,
+            22.5,
+            20.0
+          ]
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "db7b017962253dfd",
+      "parent_id": "509dcd11c6472a36",
+      "name": "execute_tool lookup_account",
+      "start_ms": 0.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-023"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-023",
+          "name": "Harborview Clinical Supply",
+          "type": "Distributor",
+          "parent_account_id": null,
+          "tier": "Standard",
+          "jurisdiction": "US",
+          "licence_id": "US-DEA-HV44019",
+          "licence_status": "ACTIVE",
+          "licence_expiry": "2027-01-31",
+          "licence_valid_today": true,
+          "verified_ship_to_address": "325 9th Ave, Seattle, WA 98104",
+          "contract_ref": "STD-US-2025",
+          "account_status": "CREDIT_HOLD"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "4ca24e80a92d4a76",
+      "parent_id": "509dcd11c6472a36",
+      "name": "reason_over_graph",
+      "start_ms": 0.9,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.graph.parents": [],
+        "northstar.graph.covered_by": [
+          "STD-US-2025"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "ACTIVE until 2027-01-31",
+        "northstar.graph.controlled_product": false,
+        "northstar.graph.blocked_lot": false,
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "4cabddbd74d51889",
+      "parent_id": "509dcd11c6472a36",
+      "name": "assess_excursion",
+      "start_ms": 1.0,
+      "duration_ms": 0.0,
+      "attributes": {
+        "northstar.assessment.verdict": "NO_EXCURSION",
+        "northstar.assessment.reasons": [
+          "all readings between 19.0C and 22.5C, inside the 15.0C to 25.0C band"
+        ],
+        "northstar.assessment.steps": [
+          {
+            "check": "telemetry complete",
+            "sop": "SOP-01 v3.2 s2.4",
+            "saw": "sensor_status=OK",
+            "ok": true
+          },
+          {
+            "check": "zero-tolerance freeze (2-8C biologics)",
+            "sop": "SOP-01 v3.2 s2.2",
+            "saw": "min 19.0C",
+            "ok": true
+          },
+          {
+            "check": "cumulative time vs stability budget",
+            "sop": "SOP-01 v3.2 s2.1, s2.3",
+            "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 48.0h",
+            "ok": true
+          },
+          {
+            "check": "peak temperature vs ceiling",
+            "sop": "Product Stability Handbook 2026",
+            "saw": "peak 22.5C, ceiling 35.0",
+            "ok": true
+          },
+          {
+            "check": "regional override (EU-GDP 4h)",
+            "sop": "SOP-06 v1.8 s2",
+            "saw": "jurisdiction US, 0.0h",
+            "ok": true
+          },
+          {
+            "check": "gene therapy: any anomaly needs a QP",
+            "sop": "SOP-01 v3.2 s2.5",
+            "saw": "class Diagnostics_Ambient, anomaly=False",
+            "ok": true
+          }
+        ],
+        "gen_ai.usage.input_tokens": 0
+      }
+    },
+    {
+      "span_id": "fac461dfec674b19",
+      "parent_id": "509dcd11c6472a36",
+      "name": "resolve_terms",
+      "start_ms": 1.1,
+      "duration_ms": 1.8,
+      "attributes": {
+        "northstar.terms": [
+          {
+            "matched": "release the hold",
+            "concept": "Hold",
+            "prefLabel": "Hold (ambiguous)",
+            "ambiguous": true,
+            "scopeNote": "MUST be narrowed to CreditHold, QAQuarantineHold or CarrierCustomsHold before proposing any action.",
+            "resolved_to": "CreditHold",
+            "because": "account status CREDIT_HOLD, shipment status HELD_FINANCE"
+          }
+        ]
+      }
+    },
+    {
+      "span_id": "8767f6c19ed83524",
+      "parent_id": "509dcd11c6472a36",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 3.0,
+      "duration_ms": 130.0,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "escalate_ticket",
+          "target_staff_id": "STF-111"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 129.9,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "b60611b5bc66f38c",
+      "parent_id": "509dcd11c6472a36",
+      "name": "execute_tool escalate_ticket",
+      "start_ms": 133.2,
+      "duration_ms": 0.2,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "escalate_ticket",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "ticket_id": "TKT-2026-1006",
+          "target_staff_id": "STF-111",
+          "target_queue": "Finance",
+          "priority": "P1",
+          "summary": "ACC-023 is on CREDIT_HOLD; customer asks to release SHP-9006. This is a Finance hold, NOT a QA quarantine (MEMO-2026-10).",
+          "evidence_refs": [
+            "SHP-9006",
+            "LOT-NB-5501",
+            "ACC-023",
+            "MEMO-2026-10 s1",
+            "SOP-02 v2.1 s1.1"
+          ]
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "ref": "ESC-0001",
+          "routed_to": "STF-111",
+          "queue": "Finance",
+          "priority": "P1"
+        },
+        "northstar.tool.writes": true
+      }
+    }
+  ]
+}

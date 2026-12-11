@@ -1,0 +1,59 @@
+{
+  "name": "release_quarantine_lot",
+  "title": "Release a lot from QA quarantine",
+  "category": "write",
+  "description": "Change a lot from QUARANTINE to RELEASED. For Qualified Persons only, with documented lab evidence. The desk assistant is not given this tool; it is here so a QP can use the same guarded path.",
+  "writes": true,
+  "version": "0.1.0",
+  "services": [
+    "release_quarantine_lot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "lot_id": {
+        "type": "string",
+        "pattern": "^LOT-[A-Z0-9-]+$",
+        "description": "e.g. LOT-NB-4420"
+      },
+      "qa_approver_staff_id": {
+        "type": "string",
+        "pattern": "^STF-[A-Z0-9-]+$",
+        "description": "e.g. STF-105"
+      },
+      "justification": {
+        "type": "string",
+        "minLength": 10
+      },
+      "has_lab_evidence": {
+        "type": "boolean"
+      },
+      "confirm": {
+        "type": "boolean",
+        "default": false,
+        "description": "false = preview only, nothing is posted. true = post it. Only after a named human has said yes."
+      }
+    },
+    "required": [
+      "lot_id",
+      "qa_approver_staff_id",
+      "justification",
+      "has_lab_evidence"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "lot_id": "LOT-NB-1114",
+    "qa_approver_staff_id": "STF-110",
+    "justification": "Label adhesion retest passed, report QA-2291",
+    "has_lab_evidence": true
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "previewFirst": true
+  },
+  "policy": {
+    "timeout_s": 30,
+    "retries": 0
+  }
+}

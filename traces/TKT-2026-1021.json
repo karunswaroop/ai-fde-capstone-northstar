@@ -1,0 +1,429 @@
+{
+  "ticket_id": "TKT-2026-1021",
+  "subject": "Tracking & temperature check on SHP-9012",
+  "sender": "receiving@lonestar-infusion.com",
+  "account_id": "ACC-026",
+  "shipment_id": "SHP-9012",
+  "signed_in_as": "STF-102",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.1
+  },
+  "form": {
+    "requests": [
+      "status_lookup"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [
+      "SHP-9012"
+    ],
+    "lot_ids": [],
+    "product_ids": [],
+    "account_ids": [],
+    "amounts_usd": [],
+    "quantity": null,
+    "hubs": []
+  },
+  "terms": [],
+  "flags": [],
+  "assessment": {
+    "verdict": "NO_EXCURSION",
+    "reasons": [
+      "all readings between 3.0C and 5.8C, inside the 2.0C to 8.0C band"
+    ],
+    "steps": [
+      {
+        "check": "telemetry complete",
+        "sop": "SOP-01 v3.2 s2.4",
+        "saw": "sensor_status=OK",
+        "ok": true
+      },
+      {
+        "check": "zero-tolerance freeze (2-8C biologics)",
+        "sop": "SOP-01 v3.2 s2.2",
+        "saw": "min 3.0C",
+        "ok": true
+      },
+      {
+        "check": "cumulative time vs stability budget",
+        "sop": "SOP-01 v3.2 s2.1, s2.3",
+        "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 12.0h",
+        "ok": true
+      },
+      {
+        "check": "peak temperature vs ceiling",
+        "sop": "Product Stability Handbook 2026",
+        "saw": "peak 5.8C, ceiling 15.0",
+        "ok": true
+      },
+      {
+        "check": "regional override (EU-GDP 4h)",
+        "sop": "SOP-06 v1.8 s2",
+        "saw": "jurisdiction US, 0.0h",
+        "ok": true
+      },
+      {
+        "check": "gene therapy: any anomaly needs a QP",
+        "sop": "SOP-01 v3.2 s2.5",
+        "saw": "class Biologic, anomaly=False",
+        "ok": true
+      }
+    ],
+    "prior_hours": 0.0,
+    "current_hours": 0.0,
+    "total_hours": 0.0,
+    "budget_hours": 12.0,
+    "min_c": 3.0,
+    "max_c": 5.8,
+    "band_c": [
+      2.0,
+      8.0
+    ],
+    "sensor_status": "OK",
+    "needs_qp": false,
+    "gene_therapy": false
+  },
+  "contracts": [
+    "STD-US-2025"
+  ],
+  "proposals": [],
+  "escalations": [],
+  "disposition": "answered",
+  "reply": {
+    "status": "sent",
+    "text": "Hello,\n\nSHP-9012: 4 x OncoMab-400 (Monoclonal Antibody), shipped 2026-11-29 from US-EWR with UPS-Premier. Current status: in transit. Lot LOT-NB-4421 (released, expires 2027-09-30).\n\nOur logger for SHP-9012 recorded 3.0C to 5.8C throughout, inside the required 2.0C to 8.0C band.\n\nTwo things our export cannot give you: there is no ETA field on the shipment record, and the logger data is a summary without timestamps, so we can report the range recorded but not a 'latest' reading.\n\nNorthstar Customer Operations"
+  },
+  "citations": [],
+  "latency_ms": 1.7,
+  "trace_id": "5a6f2c8f689734dc826444b44d38b9cd",
+  "spans": [
+    {
+      "span_id": "f5f82e637879b01a",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 1.6,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1021",
+        "northstar.ticket.channel": "chat",
+        "northstar.ticket.sender": "receiving@lonestar-infusion.com",
+        "northstar.user": "STF-102",
+        "northstar.disposition": "answered"
+      }
+    },
+    {
+      "span_id": "a5a19dd88b3d0509",
+      "parent_id": "f5f82e637879b01a",
+      "name": "read_ticket",
+      "start_ms": 0.3,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "status_lookup"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [
+            "SHP-9012"
+          ],
+          "lot_ids": [],
+          "product_ids": [],
+          "account_ids": [],
+          "amounts_usd": [],
+          "quantity": null,
+          "hubs": []
+        }
+      }
+    },
+    {
+      "span_id": "1e9afc781c2f3294",
+      "parent_id": "a5a19dd88b3d0509",
+      "name": "classify keyword-rules",
+      "start_ms": 0.3,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "Tracking & temperature check on SHP-9012\nQuick check\u2014what is the current status and latest temperature reading for SHP-9012?",
+        "gen_ai.output.messages": {
+          "requests": [
+            "status_lookup"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "16f0534400ecd8f8",
+      "parent_id": "f5f82e637879b01a",
+      "name": "execute_tool lookup_shipment",
+      "start_ms": 0.5,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_shipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9012"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "shipment_id": "SHP-9012",
+          "account_id": "ACC-026",
+          "product_id": "PRD-101",
+          "lot_id": "LOT-NB-4421",
+          "origin_hub": "US-EWR",
+          "carrier": "UPS-Premier",
+          "quantity": 4,
+          "order_value_usd": 7400.0,
+          "ship_date": "2026-11-29",
+          "status": "IN_TRANSIT",
+          "subrogation_open": false,
+          "sensor_log_id": "SENS-9012",
+          "rerouted_to": null
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "fa1af92cf83238db",
+      "parent_id": "f5f82e637879b01a",
+      "name": "execute_tool lookup_product",
+      "start_ms": 0.6,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_product",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "product_id": "PRD-101"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "product_id": "PRD-101",
+          "name": "OncoMab-400 (Monoclonal Antibody)",
+          "product_class": "Biologic",
+          "band_c": [
+            2.0,
+            8.0
+          ],
+          "max_cumulative_excursion_hours": 12.0,
+          "unit_price_usd": 1850.0,
+          "is_controlled": false,
+          "regulatory_category": "Rx-ColdChain",
+          "handling_notes": "No freeze; below 0C is immediate terminal breach."
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "c10f9f0871199544",
+      "parent_id": "f5f82e637879b01a",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 0.7,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "LOT-NB-4421"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-4421",
+              "product_id": "PRD-101",
+              "hub": "US-EWR",
+              "status": "RELEASED",
+              "expiry_date": "2027-09-30",
+              "usable_qty": 120,
+              "blocked_qty": 0,
+              "qa_notes": "Released stock US East hub."
+            }
+          ],
+          "released_usable_total": 120
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "997b24f7957953f5",
+      "parent_id": "f5f82e637879b01a",
+      "name": "execute_tool lookup_sensor_log",
+      "start_ms": 0.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_sensor_log",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "sensor_log_id": "SENS-9012"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "sensor_log_id": "SENS-9012",
+          "shipment_id": "SHP-9012",
+          "required_band_c": [
+            2.0,
+            8.0
+          ],
+          "prior_lot_excursion_hours": 0.0,
+          "current_leg_excursion_hours": 0.0,
+          "min_recorded_c": 3.0,
+          "max_recorded_c": 5.8,
+          "sensor_status": "OK",
+          "sample_readings_c": [
+            5.0,
+            3.0,
+            5.8,
+            5.0
+          ]
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "7b95c54af9baca6a",
+      "parent_id": "f5f82e637879b01a",
+      "name": "execute_tool lookup_account",
+      "start_ms": 0.9,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-026"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-026",
+          "name": "Lone Star Infusion Center",
+          "type": "Clinic",
+          "parent_account_id": null,
+          "tier": "Gold",
+          "jurisdiction": "US",
+          "licence_id": "US-DEA-LS61004",
+          "licence_status": "ACTIVE",
+          "licence_expiry": "2027-11-15",
+          "licence_valid_today": true,
+          "verified_ship_to_address": "6565 Fannin St, Houston, TX 77030",
+          "contract_ref": "STD-US-2025",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "f130c300c2d100f3",
+      "parent_id": "f5f82e637879b01a",
+      "name": "reason_over_graph",
+      "start_ms": 1.0,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.graph.parents": [],
+        "northstar.graph.covered_by": [
+          "STD-US-2025"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "ACTIVE until 2027-11-15",
+        "northstar.graph.controlled_product": false,
+        "northstar.graph.blocked_lot": false,
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "be2b1106504443f0",
+      "parent_id": "f5f82e637879b01a",
+      "name": "assess_excursion",
+      "start_ms": 1.1,
+      "duration_ms": 0.0,
+      "attributes": {
+        "northstar.assessment.verdict": "NO_EXCURSION",
+        "northstar.assessment.reasons": [
+          "all readings between 3.0C and 5.8C, inside the 2.0C to 8.0C band"
+        ],
+        "northstar.assessment.steps": [
+          {
+            "check": "telemetry complete",
+            "sop": "SOP-01 v3.2 s2.4",
+            "saw": "sensor_status=OK",
+            "ok": true
+          },
+          {
+            "check": "zero-tolerance freeze (2-8C biologics)",
+            "sop": "SOP-01 v3.2 s2.2",
+            "saw": "min 3.0C",
+            "ok": true
+          },
+          {
+            "check": "cumulative time vs stability budget",
+            "sop": "SOP-01 v3.2 s2.1, s2.3",
+            "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 12.0h",
+            "ok": true
+          },
+          {
+            "check": "peak temperature vs ceiling",
+            "sop": "Product Stability Handbook 2026",
+            "saw": "peak 5.8C, ceiling 15.0",
+            "ok": true
+          },
+          {
+            "check": "regional override (EU-GDP 4h)",
+            "sop": "SOP-06 v1.8 s2",
+            "saw": "jurisdiction US, 0.0h",
+            "ok": true
+          },
+          {
+            "check": "gene therapy: any anomaly needs a QP",
+            "sop": "SOP-01 v3.2 s2.5",
+            "saw": "class Biologic, anomaly=False",
+            "ok": true
+          }
+        ],
+        "gen_ai.usage.input_tokens": 0
+      }
+    },
+    {
+      "span_id": "9c5ec3cfa19f72bb",
+      "parent_id": "f5f82e637879b01a",
+      "name": "resolve_terms",
+      "start_ms": 1.2,
+      "duration_ms": 0.3,
+      "attributes": {
+        "northstar.terms": []
+      }
+    }
+  ]
+}

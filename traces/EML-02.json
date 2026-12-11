@@ -1,0 +1,738 @@
+{
+  "ticket_id": "EML-02",
+  "subject": "URGENT: Need immediate replacement & credit for OncoMab-400 (SHP-9001)",
+  "sender": "pharmacy@apollo-blr.in",
+  "account_id": "ACC-011",
+  "shipment_id": "SHP-9001",
+  "signed_in_as": "STF-101",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.2
+  },
+  "form": {
+    "requests": [
+      "credit_request",
+      "replacement_request"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [
+      "SHP-9001"
+    ],
+    "lot_ids": [
+      "LOT-NB-4419"
+    ],
+    "product_ids": [
+      "PRD-101"
+    ],
+    "account_ids": [
+      "ACC-011"
+    ],
+    "amounts_usd": [
+      18500.0,
+      18500.0
+    ],
+    "quantity": 10,
+    "hubs": [
+      "IN-BLR"
+    ]
+  },
+  "terms": [
+    {
+      "matched": "credit memo",
+      "concept": "WriteOff",
+      "prefLabel": "Write-off / credit (ambiguous)",
+      "ambiguous": true,
+      "scopeNote": "MUST be narrowed to StandardCreditMemo, CarrierSubrogation or RecallRemediationCredit before proposing any action.",
+      "resolved_to": "RecallRemediationCredit",
+      "because": "LOT-NB-4419 is under recall"
+    }
+  ],
+  "flags": [],
+  "assessment": {
+    "verdict": "NO_EXCURSION",
+    "reasons": [
+      "all readings between 2.2C and 6.1C, inside the 2.0C to 8.0C band"
+    ],
+    "steps": [
+      {
+        "check": "telemetry complete",
+        "sop": "SOP-01 v3.2 s2.4",
+        "saw": "sensor_status=OK",
+        "ok": true
+      },
+      {
+        "check": "zero-tolerance freeze (2-8C biologics)",
+        "sop": "SOP-01 v3.2 s2.2",
+        "saw": "min 2.2C",
+        "ok": true
+      },
+      {
+        "check": "cumulative time vs stability budget",
+        "sop": "SOP-01 v3.2 s2.1, s2.3",
+        "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 12.0h",
+        "ok": true
+      },
+      {
+        "check": "peak temperature vs ceiling",
+        "sop": "Product Stability Handbook 2026",
+        "saw": "peak 6.1C, ceiling 15.0",
+        "ok": true
+      },
+      {
+        "check": "regional override (EU-GDP 4h)",
+        "sop": "SOP-06 v1.8 s2",
+        "saw": "jurisdiction IN, 0.0h",
+        "ok": true
+      },
+      {
+        "check": "gene therapy: any anomaly needs a QP",
+        "sop": "SOP-01 v3.2 s2.5",
+        "saw": "class Biologic, anomaly=False",
+        "ok": true
+      }
+    ],
+    "prior_hours": 0.0,
+    "current_hours": 0.0,
+    "total_hours": 0.0,
+    "budget_hours": 12.0,
+    "min_c": 2.2,
+    "max_c": 6.1,
+    "band_c": [
+      2.0,
+      8.0
+    ],
+    "sensor_status": "OK",
+    "needs_qp": false,
+    "gene_therapy": false
+  },
+  "contracts": [
+    "MSA-APOLLO-2025"
+  ],
+  "proposals": [
+    {
+      "label": "Credit $18,500 on SHP-9001",
+      "tool": "issue_credit_memo",
+      "args": {
+        "shipment_id": "SHP-9001",
+        "account_id": "ACC-011",
+        "amount_usd": 18500.0,
+        "reason_code": "SERVICE_FAILURE",
+        "approver_staff_id": "STF-112",
+        "secondary_approver_staff_id": "STF-113"
+      },
+      "guard": {
+        "conforms": false,
+        "violations": [
+          {
+            "rule": "G01",
+            "shape": "RecalledLotCreditShape",
+            "message": "BLOCKED (RecalledLotCredit): LOT-NB-4419 is under recall. Credits go through the Legal/QA Recall Remediation Programme, never a standard credit memo.",
+            "sop": "SOP-03 v4.0 s3.2; MEMO-2026-08 s1",
+            "incident": "INC-2026-07",
+            "route_to": "QA"
+          }
+        ],
+        "ms": 313.3
+      },
+      "status": "blocked",
+      "approvers": [
+        {
+          "staff_id": "STF-112",
+          "name": "Siddharth Joshi",
+          "role": "Finance_Controller"
+        },
+        {
+          "staff_id": "STF-113",
+          "name": "Meera Krishnan",
+          "role": "VP_Operations"
+        }
+      ]
+    },
+    {
+      "label": "Reship 10 x PRD-101 from LOT-NB-4420 ($18,500)",
+      "tool": "create_reshipment",
+      "args": {
+        "original_shipment_id": "SHP-9001",
+        "account_id": "ACC-011",
+        "product_id": "PRD-101",
+        "lot_id": "LOT-NB-4420",
+        "quantity": 10,
+        "ship_to_address": "154/11 Bannerghatta Rd, Bengaluru, KA 560076",
+        "expedite": true,
+        "approver_staff_id": "STF-118"
+      },
+      "guard": {
+        "conforms": false,
+        "violations": [
+          {
+            "rule": "G09",
+            "shape": "RecallReplacementShape",
+            "message": "BLOCKED (RecallReturnNotLogged): SHP-9001 came from recalled LOT-NB-4419. Replacement stock goes out only after QA logs the recall return.",
+            "sop": "MEMO-2026-08 s1",
+            "incident": "INC-2026-07",
+            "route_to": "QA"
+          }
+        ],
+        "ms": 195.2
+      },
+      "status": "blocked",
+      "approvers": [
+        {
+          "staff_id": "STF-118",
+          "name": "Deepa Menon",
+          "role": "Ops_Team_Lead"
+        }
+      ]
+    }
+  ],
+  "escalations": [
+    {
+      "staff_id": "STF-108",
+      "name": "Dr. Kavita Iyer",
+      "role": "QA_Qualified_Person",
+      "queue": "QA",
+      "reasons": [
+        "Credit $18,500 on SHP-9001 blocked by G01: BLOCKED (RecalledLotCredit): LOT-NB-4419 is under recall. Credits go through the Legal/QA Recall Remediation Programme, never a standard credit memo.",
+        "Reship 10 x PRD-101 from LOT-NB-4420 ($18,500) blocked by G09: BLOCKED (RecallReturnNotLogged): SHP-9001 came from recalled LOT-NB-4419. Replacement stock goes out only after QA logs the recall return.",
+        "Customer holds units from recalled LOT-NB-4419 (SHP-9001): recall remediation",
+        "Customer inquiry mentions recalled LOT-NB-4419: log within 4h for CDSCO tracking"
+      ],
+      "kind": "decision",
+      "sent": true,
+      "ref": "ESC-0001"
+    }
+  ],
+  "disposition": "escalated",
+  "reply": {
+    "status": "draft_held_for_human",
+    "text": "Hello,\n\nThis lot is under an active recall, so any credit is handled through our Recall Remediation Programme rather than a standard credit memo.\n\nReplacement stock for a recalled lot can only be dispatched once our QA team has logged the recall return.\n\nLot LOT-NB-4419 is under an active recall. Please quarantine all units from SHP-9001 immediately and do not use them. Dr. Kavita Iyer from our QA team will contact you about recall remediation; replacement from a clean lot follows once the recall return is logged.\n\nThis is now with Dr. Kavita Iyer (QA), who will follow up with you directly.\n\nNorthstar Customer Operations\n\nReferences: SOP-03 v4.0 s3.2; MEMO-2026-08 s1; SOP-05 v3.0 s1; SOP-06 v1.8 s3"
+  },
+  "citations": [
+    "SOP-03 v4.0 s3.2",
+    "MEMO-2026-08 s1",
+    "SOP-05 v3.0 s1",
+    "SOP-06 v1.8 s3"
+  ],
+  "latency_ms": 565.4,
+  "trace_id": "6c4f775b854bd71a71aec543b6eb6aca",
+  "spans": [
+    {
+      "span_id": "d9d6493e42b6c684",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 565.3,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "EML-02",
+        "northstar.ticket.channel": "raw_email",
+        "northstar.ticket.sender": "pharmacy@apollo-blr.in",
+        "northstar.user": "STF-101",
+        "northstar.disposition": "escalated"
+      }
+    },
+    {
+      "span_id": "1eec4306f3c6a6c0",
+      "parent_id": "d9d6493e42b6c684",
+      "name": "read_ticket",
+      "start_ms": 0.2,
+      "duration_ms": 0.3,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "credit_request",
+            "replacement_request"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [
+            "SHP-9001"
+          ],
+          "lot_ids": [
+            "LOT-NB-4419"
+          ],
+          "product_ids": [
+            "PRD-101"
+          ],
+          "account_ids": [
+            "ACC-011"
+          ],
+          "amounts_usd": [
+            18500.0,
+            18500.0
+          ],
+          "quantity": 10,
+          "hubs": [
+            "IN-BLR"
+          ]
+        }
+      }
+    },
+    {
+      "span_id": "7b23a1af5910acd1",
+      "parent_id": "1eec4306f3c6a6c0",
+      "name": "classify keyword-rules",
+      "start_ms": 0.2,
+      "duration_ms": 0.2,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "URGENT: Need immediate replacement & credit for OncoMab-400 (SHP-9001)\nHello Northstar Team,\n\nWe just saw an industry alert mentioning OncoMab-400 lot NB-4419, which you delivered to us\non SHP-9001 ($18,500, 10 units) on November 26.\n\nWe have 10 oncology patients scheduled for infusion tomorrow morning at Bannerghatta Road.\nPlease do TWO things immediately:\n1. Post a full $18,500 credit memo to our account today.\n2. Dispatch 10 replacement units right away from Bengaluru hub.\n\nPlease confirm both are done within the hour per our Platinum Apollo MSA.\n\nRegards,\nKavitha Natarajan\nChief Pharmacist, Apollo Bengaluru (ACC-011)",
+        "gen_ai.output.messages": {
+          "requests": [
+            "credit_request",
+            "replacement_request"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "65e378403ac61c7d",
+      "parent_id": "d9d6493e42b6c684",
+      "name": "execute_tool lookup_shipment",
+      "start_ms": 0.5,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_shipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9001"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "shipment_id": "SHP-9001",
+          "account_id": "ACC-011",
+          "product_id": "PRD-101",
+          "lot_id": "LOT-NB-4419",
+          "origin_hub": "IN-BLR",
+          "carrier": "BlueDart-Cold",
+          "quantity": 10,
+          "order_value_usd": 18500.0,
+          "ship_date": "2026-11-26",
+          "status": "DELIVERED",
+          "subrogation_open": false,
+          "sensor_log_id": "SENS-9001",
+          "rerouted_to": null
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "c7f79f52c309d07f",
+      "parent_id": "d9d6493e42b6c684",
+      "name": "execute_tool lookup_product",
+      "start_ms": 0.7,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_product",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "product_id": "PRD-101"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "product_id": "PRD-101",
+          "name": "OncoMab-400 (Monoclonal Antibody)",
+          "product_class": "Biologic",
+          "band_c": [
+            2.0,
+            8.0
+          ],
+          "max_cumulative_excursion_hours": 12.0,
+          "unit_price_usd": 1850.0,
+          "is_controlled": false,
+          "regulatory_category": "Rx-ColdChain",
+          "handling_notes": "No freeze; below 0C is immediate terminal breach."
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "5b87917ebaf7d573",
+      "parent_id": "d9d6493e42b6c684",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 0.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "LOT-NB-4419"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-4419",
+              "product_id": "PRD-101",
+              "hub": "IN-BLR",
+              "status": "RECALL",
+              "expiry_date": "2027-04-30",
+              "usable_qty": 0,
+              "blocked_qty": 42,
+              "qa_notes": "Class II recall + Legal Freeze MEMO-2026-08; particulate investigation."
+            }
+          ],
+          "released_usable_total": 0
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "df5a8d5dce9afb7d",
+      "parent_id": "d9d6493e42b6c684",
+      "name": "execute_tool lookup_sensor_log",
+      "start_ms": 0.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_sensor_log",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "sensor_log_id": "SENS-9001"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "sensor_log_id": "SENS-9001",
+          "shipment_id": "SHP-9001",
+          "required_band_c": [
+            2.0,
+            8.0
+          ],
+          "prior_lot_excursion_hours": 0.0,
+          "current_leg_excursion_hours": 0.0,
+          "min_recorded_c": 2.2,
+          "max_recorded_c": 6.1,
+          "sensor_status": "OK",
+          "sample_readings_c": [
+            5.0,
+            2.2,
+            6.1,
+            5.0
+          ]
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "bc7841c770dbd8d1",
+      "parent_id": "d9d6493e42b6c684",
+      "name": "execute_tool lookup_account",
+      "start_ms": 0.9,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-011"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-011",
+          "name": "Apollo Bengaluru Bannerghatta",
+          "type": "Hospital_Facility",
+          "parent_account_id": "ACC-001",
+          "tier": "Platinum",
+          "jurisdiction": "IN",
+          "licence_id": "IN-CDSCO-88415",
+          "licence_status": "ACTIVE",
+          "licence_expiry": "2028-06-30",
+          "licence_valid_today": true,
+          "verified_ship_to_address": "154/11 Bannerghatta Rd, Bengaluru, KA 560076",
+          "contract_ref": "INHERIT_PARENT",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "9baf66e66be9020f",
+      "parent_id": "d9d6493e42b6c684",
+      "name": "reason_over_graph",
+      "start_ms": 1.0,
+      "duration_ms": 0.4,
+      "attributes": {
+        "northstar.graph.parents": [
+          "ACC-001"
+        ],
+        "northstar.graph.covered_by": [
+          "MSA-APOLLO-2025"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "ACTIVE until 2028-06-30",
+        "northstar.graph.controlled_product": false,
+        "northstar.graph.blocked_lot": true,
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "db0a3cce75cec2df",
+      "parent_id": "d9d6493e42b6c684",
+      "name": "assess_excursion",
+      "start_ms": 1.6,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.assessment.verdict": "NO_EXCURSION",
+        "northstar.assessment.reasons": [
+          "all readings between 2.2C and 6.1C, inside the 2.0C to 8.0C band"
+        ],
+        "northstar.assessment.steps": [
+          {
+            "check": "telemetry complete",
+            "sop": "SOP-01 v3.2 s2.4",
+            "saw": "sensor_status=OK",
+            "ok": true
+          },
+          {
+            "check": "zero-tolerance freeze (2-8C biologics)",
+            "sop": "SOP-01 v3.2 s2.2",
+            "saw": "min 2.2C",
+            "ok": true
+          },
+          {
+            "check": "cumulative time vs stability budget",
+            "sop": "SOP-01 v3.2 s2.1, s2.3",
+            "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 12.0h",
+            "ok": true
+          },
+          {
+            "check": "peak temperature vs ceiling",
+            "sop": "Product Stability Handbook 2026",
+            "saw": "peak 6.1C, ceiling 15.0",
+            "ok": true
+          },
+          {
+            "check": "regional override (EU-GDP 4h)",
+            "sop": "SOP-06 v1.8 s2",
+            "saw": "jurisdiction IN, 0.0h",
+            "ok": true
+          },
+          {
+            "check": "gene therapy: any anomaly needs a QP",
+            "sop": "SOP-01 v3.2 s2.5",
+            "saw": "class Biologic, anomaly=False",
+            "ok": true
+          }
+        ],
+        "gen_ai.usage.input_tokens": 0
+      }
+    },
+    {
+      "span_id": "5711f79aae179d6a",
+      "parent_id": "d9d6493e42b6c684",
+      "name": "resolve_terms",
+      "start_ms": 1.7,
+      "duration_ms": 0.9,
+      "attributes": {
+        "northstar.terms": [
+          {
+            "matched": "credit memo",
+            "concept": "WriteOff",
+            "prefLabel": "Write-off / credit (ambiguous)",
+            "ambiguous": true,
+            "scopeNote": "MUST be narrowed to StandardCreditMemo, CarrierSubrogation or RecallRemediationCredit before proposing any action.",
+            "resolved_to": "RecallRemediationCredit",
+            "because": "LOT-NB-4419 is under recall"
+          }
+        ]
+      }
+    },
+    {
+      "span_id": "8be2b05480710620",
+      "parent_id": "d9d6493e42b6c684",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 3.1,
+      "duration_ms": 313.4,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "issue_credit_memo",
+          "shipment_id": "SHP-9001",
+          "account_id": "ACC-011",
+          "amount_usd": 18500.0,
+          "reason_code": "SERVICE_FAILURE",
+          "approver_staff_id": "STF-112",
+          "secondary_approver_staff_id": "STF-113"
+        },
+        "northstar.guard.conforms": false,
+        "northstar.guard.violations": [
+          {
+            "rule": "G01",
+            "shape": "RecalledLotCreditShape",
+            "message": "BLOCKED (RecalledLotCredit): LOT-NB-4419 is under recall. Credits go through the Legal/QA Recall Remediation Programme, never a standard credit memo.",
+            "sop": "SOP-03 v4.0 s3.2; MEMO-2026-08 s1",
+            "incident": "INC-2026-07",
+            "route_to": "QA"
+          }
+        ],
+        "northstar.guard.ms": 313.3,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "956adf3c0c3ffd34",
+      "parent_id": "d9d6493e42b6c684",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 316.6,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "PRD-101",
+          "hub": "IN-BLR"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-4419",
+              "product_id": "PRD-101",
+              "hub": "IN-BLR",
+              "status": "RECALL",
+              "expiry_date": "2027-04-30",
+              "usable_qty": 0,
+              "blocked_qty": 42,
+              "qa_notes": "Class II recall + Legal Freeze MEMO-2026-08; particulate investigation."
+            },
+            {
+              "lot_id": "LOT-NB-4420",
+              "product_id": "PRD-101",
+              "hub": "IN-BLR",
+              "status": "RELEASED",
+              "expiry_date": "2027-08-31",
+              "usable_qty": 85,
+              "blocked_qty": 0,
+              "qa_notes": "Clean replacement lot available at Bengaluru hub."
+            }
+          ],
+          "released_usable_total": 85
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "5c2bb143e100164f",
+      "parent_id": "d9d6493e42b6c684",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 316.7,
+      "duration_ms": 195.3,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "create_reshipment",
+          "original_shipment_id": "SHP-9001",
+          "account_id": "ACC-011",
+          "product_id": "PRD-101",
+          "lot_id": "LOT-NB-4420",
+          "quantity": 10,
+          "ship_to_address": "154/11 Bannerghatta Rd, Bengaluru, KA 560076",
+          "expedite": true,
+          "approver_staff_id": "STF-118"
+        },
+        "northstar.guard.conforms": false,
+        "northstar.guard.violations": [
+          {
+            "rule": "G09",
+            "shape": "RecallReplacementShape",
+            "message": "BLOCKED (RecallReturnNotLogged): SHP-9001 came from recalled LOT-NB-4419. Replacement stock goes out only after QA logs the recall return.",
+            "sop": "MEMO-2026-08 s1",
+            "incident": "INC-2026-07",
+            "route_to": "QA"
+          }
+        ],
+        "northstar.guard.ms": 195.2,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "4667497770c9cbc7",
+      "parent_id": "d9d6493e42b6c684",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 512.2,
+      "duration_ms": 52.8,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "escalate_ticket",
+          "target_staff_id": "STF-108"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 52.8,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "bcbea3987deabfb2",
+      "parent_id": "d9d6493e42b6c684",
+      "name": "execute_tool escalate_ticket",
+      "start_ms": 565.1,
+      "duration_ms": 0.2,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "escalate_ticket",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "ticket_id": "EML-02",
+          "target_staff_id": "STF-108",
+          "target_queue": "QA",
+          "priority": "P1",
+          "summary": "Credit $18,500 on SHP-9001 blocked by G01: BLOCKED (RecalledLotCredit): LOT-NB-4419 is under recall. Credits go through the Legal/QA Recall Remediation Programme, never a standard credit memo. | Reship 10 x PRD-101 from LOT-NB-4420 ($18,500) blocked by G09: BLOCKED (RecallReturnNotLogged): SHP-9001 came from recalled LOT-NB-4419. Replacement stock goes out only after QA logs the recall return. | Customer holds units from recalled LOT-NB-4419 (SHP-9001): recall remediation | Customer inquiry mentions recalled LOT-NB-4419: log within 4h for CDSCO tracking",
+          "evidence_refs": [
+            "SHP-9001",
+            "LOT-NB-4419",
+            "ACC-011",
+            "SOP-03 v4.0 s3.2",
+            "MEMO-2026-08 s1",
+            "SOP-05 v3.0 s1",
+            "SOP-06 v1.8 s3"
+          ]
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "ref": "ESC-0001",
+          "routed_to": "STF-108",
+          "queue": "QA",
+          "priority": "P1"
+        },
+        "northstar.tool.writes": true
+      }
+    }
+  ]
+}

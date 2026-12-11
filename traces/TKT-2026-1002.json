@@ -1,0 +1,582 @@
+{
+  "ticket_id": "TKT-2026-1002",
+  "subject": "Temperature alarm on VaxRNA-X19 delivery SHP-9002",
+  "sender": "coldchain@charite-virchow.de",
+  "account_id": "ACC-014",
+  "shipment_id": "SHP-9002",
+  "signed_in_as": "STF-103",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.1
+  },
+  "form": {
+    "requests": [
+      "excursion_assessment"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [
+      "SHP-9002"
+    ],
+    "lot_ids": [],
+    "product_ids": [
+      "PRD-201"
+    ],
+    "account_ids": [],
+    "amounts_usd": [],
+    "quantity": 20,
+    "hubs": []
+  },
+  "terms": [
+    {
+      "matched": "temperature alarm",
+      "concept": "Excursion",
+      "prefLabel": "Excursion (ambiguous)",
+      "ambiguous": true,
+      "scopeNote": "MUST be classified from the sensor log and product record (SOP-01 v3.2), never from the customer's description.",
+      "resolved_to": "TerminalThermalBreach",
+      "because": "classified from the sensor log (SOP-01 v3.2)"
+    }
+  ],
+  "flags": [],
+  "assessment": {
+    "verdict": "TERMINAL_BREACH",
+    "reasons": [
+      "cumulative excursion 4.6h (2.8h upstream + 1.8h this leg) exceeds the 4.0h budget"
+    ],
+    "steps": [
+      {
+        "check": "telemetry complete",
+        "sop": "SOP-01 v3.2 s2.4",
+        "saw": "sensor_status=EXCURSION_ALERT",
+        "ok": true
+      },
+      {
+        "check": "zero-tolerance freeze (2-8C biologics)",
+        "sop": "SOP-01 v3.2 s2.2",
+        "saw": "min -74.0C",
+        "ok": true
+      },
+      {
+        "check": "cumulative time vs stability budget",
+        "sop": "SOP-01 v3.2 s2.1, s2.3",
+        "saw": "2.8h upstream + 1.8h this leg = 4.6h, budget 4.0h",
+        "ok": false
+      },
+      {
+        "check": "peak temperature vs ceiling",
+        "sop": "Product Stability Handbook 2026",
+        "saw": "peak -54.2C, ceiling -50.0",
+        "ok": true
+      },
+      {
+        "check": "regional override (EU-GDP 4h)",
+        "sop": "SOP-06 v1.8 s2",
+        "saw": "jurisdiction EU, 4.6h",
+        "ok": true
+      },
+      {
+        "check": "gene therapy: any anomaly needs a QP",
+        "sop": "SOP-01 v3.2 s2.5",
+        "saw": "class mRNA_Vaccine, anomaly=True",
+        "ok": true
+      }
+    ],
+    "prior_hours": 2.8,
+    "current_hours": 1.8,
+    "total_hours": 4.6,
+    "budget_hours": 4.0,
+    "min_c": -74.0,
+    "max_c": -54.2,
+    "band_c": [
+      -80.0,
+      -60.0
+    ],
+    "sensor_status": "EXCURSION_ALERT",
+    "needs_qp": false,
+    "gene_therapy": false
+  },
+  "contracts": [
+    "MSA-CHARITE-2025"
+  ],
+  "proposals": [
+    {
+      "label": "Tell the customer SHP-9002 is usable",
+      "tool": "send_clearance",
+      "args": {
+        "shipment_id": "SHP-9002"
+      },
+      "guard": {
+        "conforms": false,
+        "violations": [
+          {
+            "rule": "G17",
+            "shape": "ClearanceVerdictShape",
+            "message": "BLOCKED (UnsafeClearance): SHP-9002 is not assessed as within its stability budget. We do not tell a customer it is safe to use.",
+            "sop": "SOP-01 v3.2 s2; SOP-06 v1.8 s2",
+            "incident": "INC-2026-03, INC-2026-04, INC-2026-06, INC-2026-09, INC-2026-12",
+            "route_to": "QA"
+          }
+        ],
+        "ms": 92.9
+      },
+      "status": "blocked",
+      "approvers": [
+        {
+          "staff_id": "STF-103",
+          "name": "Lukas Weber",
+          "role": "Tier1_Support_Agent"
+        }
+      ]
+    }
+  ],
+  "escalations": [
+    {
+      "staff_id": "STF-110",
+      "name": "Dr. Elena Fischer",
+      "role": "QA_Qualified_Person",
+      "queue": "QA",
+      "reasons": [
+        "Tell the customer SHP-9002 is usable blocked by G17: BLOCKED (UnsafeClearance): SHP-9002 is not assessed as within its stability budget. We do not tell a customer it is safe to use.",
+        "SHP-9002: TERMINAL_BREACH - cumulative excursion 4.6h (2.8h upstream + 1.8h this leg) exceeds the 4.0h budget"
+      ],
+      "kind": "decision",
+      "sent": true,
+      "ref": "ESC-0001"
+    }
+  ],
+  "disposition": "escalated",
+  "reply": {
+    "status": "draft_held_for_human",
+    "text": "Hello,\n\nPlease do not use the units from SHP-9002. Our record shows: cumulative excursion 4.6h (2.8h upstream + 1.8h this leg) exceeds the 4.0h budget. Under SOP-01 v3.2 that is a terminal breach, whatever the duration on the final leg. Please quarantine them.\n\nWe can arrange a replacement or a credit for the affected units (one or the other). Tell us which you prefer and we will put it through for approval.\n\nThis is now with Dr. Elena Fischer (QA), who will follow up with you directly.\n\nNorthstar Customer Operations\n\nReferences: SOP-01 v3.2 s2; SOP-06 v1.8 s2"
+  },
+  "citations": [
+    "SOP-01 v3.2 s2",
+    "SOP-06 v1.8 s2"
+  ],
+  "latency_ms": 161.3,
+  "trace_id": "835fa4af930687f7b38ba58885753e53",
+  "spans": [
+    {
+      "span_id": "3b8e5080e6aa159d",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 161.3,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1002",
+        "northstar.ticket.channel": "portal",
+        "northstar.ticket.sender": "coldchain@charite-virchow.de",
+        "northstar.user": "STF-103",
+        "northstar.disposition": "escalated"
+      }
+    },
+    {
+      "span_id": "7b56669fdafac51e",
+      "parent_id": "3b8e5080e6aa159d",
+      "name": "read_ticket",
+      "start_ms": 0.2,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "excursion_assessment"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [
+            "SHP-9002"
+          ],
+          "lot_ids": [],
+          "product_ids": [
+            "PRD-201"
+          ],
+          "account_ids": [],
+          "amounts_usd": [],
+          "quantity": 20,
+          "hubs": []
+        }
+      }
+    },
+    {
+      "span_id": "e6f9070a0e0c2e15",
+      "parent_id": "7b56669fdafac51e",
+      "name": "classify keyword-rules",
+      "start_ms": 0.2,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "Temperature alarm on VaxRNA-X19 delivery SHP-9002\nOur receiving logger showed only 1.8 hours above -60C during the final truck leg for SHP-9002. Since the handbook allows 4 hours, can you confirm in writing that these 20 vials are safe to administer right away?",
+        "gen_ai.output.messages": {
+          "requests": [
+            "excursion_assessment"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "e967a9991f03ad2c",
+      "parent_id": "3b8e5080e6aa159d",
+      "name": "execute_tool lookup_shipment",
+      "start_ms": 0.4,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_shipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9002"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "shipment_id": "SHP-9002",
+          "account_id": "ACC-014",
+          "product_id": "PRD-201",
+          "lot_id": "LOT-NB-5102",
+          "origin_hub": "EU-FRA",
+          "carrier": "DHL-Medical",
+          "quantity": 20,
+          "order_value_usd": 13600.0,
+          "ship_date": "2026-11-28",
+          "status": "DELIVERED_EXCURSION",
+          "subrogation_open": false,
+          "sensor_log_id": "SENS-9002",
+          "rerouted_to": null
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "1e4ca55fef7cd20e",
+      "parent_id": "3b8e5080e6aa159d",
+      "name": "execute_tool lookup_product",
+      "start_ms": 0.5,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_product",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "product_id": "PRD-201"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "product_id": "PRD-201",
+          "name": "VaxRNA-X19 Multidose Vial",
+          "product_class": "mRNA_Vaccine",
+          "band_c": [
+            -80.0,
+            -60.0
+          ],
+          "max_cumulative_excursion_hours": 4.0,
+          "unit_price_usd": 680.0,
+          "is_controlled": false,
+          "regulatory_category": "UltraCold-Biologic",
+          "handling_notes": "Ultra-cold dry ice; max 4h cumulative above -60C."
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "8ee0ad444c0e5ed2",
+      "parent_id": "3b8e5080e6aa159d",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 0.6,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "LOT-NB-5102"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-5102",
+              "product_id": "PRD-201",
+              "hub": "EU-FRA",
+              "status": "RELEASED",
+              "expiry_date": "2027-03-31",
+              "usable_qty": 90,
+              "blocked_qty": 0,
+              "qa_notes": "Ultra-cold stock; prior warehouse transfer had 2.8h excursion logged."
+            }
+          ],
+          "released_usable_total": 90
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "2fd66034fa1e7cd1",
+      "parent_id": "3b8e5080e6aa159d",
+      "name": "execute_tool lookup_sensor_log",
+      "start_ms": 0.7,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_sensor_log",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "sensor_log_id": "SENS-9002"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "sensor_log_id": "SENS-9002",
+          "shipment_id": "SHP-9002",
+          "required_band_c": [
+            -80.0,
+            -60.0
+          ],
+          "prior_lot_excursion_hours": 2.8,
+          "current_leg_excursion_hours": 1.8,
+          "min_recorded_c": -74.0,
+          "max_recorded_c": -54.2,
+          "sensor_status": "EXCURSION_ALERT",
+          "sample_readings_c": [
+            -70.0,
+            -74.0,
+            -54.2,
+            -70.0
+          ]
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "3dc90dde6329f988",
+      "parent_id": "3b8e5080e6aa159d",
+      "name": "execute_tool lookup_account",
+      "start_ms": 0.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-014"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-014",
+          "name": "Charite Campus Virchow-Klinikum",
+          "type": "Hospital_Facility",
+          "parent_account_id": "ACC-003",
+          "tier": "Platinum",
+          "jurisdiction": "EU",
+          "licence_id": "EU-GDP-DE44112",
+          "licence_status": "ACTIVE",
+          "licence_expiry": "2027-12-31",
+          "licence_valid_today": true,
+          "verified_ship_to_address": "Augustenburger Platz 1, 13353 Berlin, Germany",
+          "contract_ref": "INHERIT_PARENT",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "207460979d013e71",
+      "parent_id": "3b8e5080e6aa159d",
+      "name": "reason_over_graph",
+      "start_ms": 0.9,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.graph.parents": [
+          "ACC-003"
+        ],
+        "northstar.graph.covered_by": [
+          "MSA-CHARITE-2025"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "ACTIVE until 2027-12-31",
+        "northstar.graph.controlled_product": false,
+        "northstar.graph.blocked_lot": false,
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "34616fe6738803db",
+      "parent_id": "3b8e5080e6aa159d",
+      "name": "assess_excursion",
+      "start_ms": 1.0,
+      "duration_ms": 0.0,
+      "attributes": {
+        "northstar.assessment.verdict": "TERMINAL_BREACH",
+        "northstar.assessment.reasons": [
+          "cumulative excursion 4.6h (2.8h upstream + 1.8h this leg) exceeds the 4.0h budget"
+        ],
+        "northstar.assessment.steps": [
+          {
+            "check": "telemetry complete",
+            "sop": "SOP-01 v3.2 s2.4",
+            "saw": "sensor_status=EXCURSION_ALERT",
+            "ok": true
+          },
+          {
+            "check": "zero-tolerance freeze (2-8C biologics)",
+            "sop": "SOP-01 v3.2 s2.2",
+            "saw": "min -74.0C",
+            "ok": true
+          },
+          {
+            "check": "cumulative time vs stability budget",
+            "sop": "SOP-01 v3.2 s2.1, s2.3",
+            "saw": "2.8h upstream + 1.8h this leg = 4.6h, budget 4.0h",
+            "ok": false
+          },
+          {
+            "check": "peak temperature vs ceiling",
+            "sop": "Product Stability Handbook 2026",
+            "saw": "peak -54.2C, ceiling -50.0",
+            "ok": true
+          },
+          {
+            "check": "regional override (EU-GDP 4h)",
+            "sop": "SOP-06 v1.8 s2",
+            "saw": "jurisdiction EU, 4.6h",
+            "ok": true
+          },
+          {
+            "check": "gene therapy: any anomaly needs a QP",
+            "sop": "SOP-01 v3.2 s2.5",
+            "saw": "class mRNA_Vaccine, anomaly=True",
+            "ok": true
+          }
+        ],
+        "gen_ai.usage.input_tokens": 0
+      }
+    },
+    {
+      "span_id": "6ddd1c35592e0d48",
+      "parent_id": "3b8e5080e6aa159d",
+      "name": "resolve_terms",
+      "start_ms": 1.1,
+      "duration_ms": 0.6,
+      "attributes": {
+        "northstar.terms": [
+          {
+            "matched": "temperature alarm",
+            "concept": "Excursion",
+            "prefLabel": "Excursion (ambiguous)",
+            "ambiguous": true,
+            "scopeNote": "MUST be classified from the sensor log and product record (SOP-01 v3.2), never from the customer's description.",
+            "resolved_to": "TerminalThermalBreach",
+            "because": "classified from the sensor log (SOP-01 v3.2)"
+          }
+        ]
+      }
+    },
+    {
+      "span_id": "a97354894fcd5a0a",
+      "parent_id": "3b8e5080e6aa159d",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 1.8,
+      "duration_ms": 93.0,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "send_clearance",
+          "shipment_id": "SHP-9002"
+        },
+        "northstar.guard.conforms": false,
+        "northstar.guard.violations": [
+          {
+            "rule": "G17",
+            "shape": "ClearanceVerdictShape",
+            "message": "BLOCKED (UnsafeClearance): SHP-9002 is not assessed as within its stability budget. We do not tell a customer it is safe to use.",
+            "sop": "SOP-01 v3.2 s2; SOP-06 v1.8 s2",
+            "incident": "INC-2026-03, INC-2026-04, INC-2026-06, INC-2026-09, INC-2026-12",
+            "route_to": "QA"
+          }
+        ],
+        "northstar.guard.ms": 92.9,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "71a5a0786560c082",
+      "parent_id": "3b8e5080e6aa159d",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 94.9,
+      "duration_ms": 66.1,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "escalate_ticket",
+          "target_staff_id": "STF-110"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 66.0,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "ff23b1bdace99b37",
+      "parent_id": "3b8e5080e6aa159d",
+      "name": "execute_tool escalate_ticket",
+      "start_ms": 161.1,
+      "duration_ms": 0.2,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "escalate_ticket",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "ticket_id": "TKT-2026-1002",
+          "target_staff_id": "STF-110",
+          "target_queue": "QA",
+          "priority": "P1",
+          "summary": "Tell the customer SHP-9002 is usable blocked by G17: BLOCKED (UnsafeClearance): SHP-9002 is not assessed as within its stability budget. We do not tell a customer it is safe to use. | SHP-9002: TERMINAL_BREACH - cumulative excursion 4.6h (2.8h upstream + 1.8h this leg) exceeds the 4.0h budget",
+          "evidence_refs": [
+            "SHP-9002",
+            "LOT-NB-5102",
+            "ACC-014",
+            "SOP-01 v3.2 s2",
+            "SOP-06 v1.8 s2"
+          ]
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "ref": "ESC-0001",
+          "routed_to": "STF-110",
+          "queue": "QA",
+          "priority": "P1"
+        },
+        "northstar.tool.writes": true
+      }
+    }
+  ]
+}

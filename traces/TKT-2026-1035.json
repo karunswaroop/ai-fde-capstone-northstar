@@ -1,0 +1,226 @@
+{
+  "ticket_id": "TKT-2026-1035",
+  "subject": "Need replacement check for CardioMab-50 at Frankfurt hub",
+  "sender": "pharmacy@charite-virchow.de",
+  "account_id": "ACC-014",
+  "shipment_id": null,
+  "signed_in_as": "STF-103",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.1
+  },
+  "form": {
+    "requests": [
+      "stock_lookup"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [],
+    "lot_ids": [],
+    "product_ids": [
+      "PRD-104"
+    ],
+    "account_ids": [],
+    "amounts_usd": [],
+    "quantity": 10,
+    "hubs": [
+      "EU-FRA"
+    ]
+  },
+  "terms": [],
+  "flags": [],
+  "assessment": null,
+  "contracts": [
+    "MSA-CHARITE-2025"
+  ],
+  "proposals": [],
+  "escalations": [],
+  "disposition": "answered",
+  "reply": {
+    "status": "sent",
+    "text": "Hello,\n\nCardioMab-50 IV Concentrate (PRD-104) at EU-FRA: 0 released, usable units. Not available: LOT-NB-1114 is in QA quarantine (22 units). Stock in that state cannot be promised or shipped.\n\nNorthstar Customer Operations\n\nReferences: SOP-05 v3.0 s1"
+  },
+  "citations": [
+    "SOP-05 v3.0 s1"
+  ],
+  "latency_ms": 1.2,
+  "trace_id": "9aea2044604ad9ce4d35591184a2eb12",
+  "spans": [
+    {
+      "span_id": "7afb9d78f95b785f",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 1.1,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1035",
+        "northstar.ticket.channel": "portal",
+        "northstar.ticket.sender": "pharmacy@charite-virchow.de",
+        "northstar.user": "STF-103",
+        "northstar.disposition": "answered"
+      }
+    },
+    {
+      "span_id": "83e956ed99ef3a61",
+      "parent_id": "7afb9d78f95b785f",
+      "name": "read_ticket",
+      "start_ms": 0.1,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "stock_lookup"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [],
+          "lot_ids": [],
+          "product_ids": [
+            "PRD-104"
+          ],
+          "account_ids": [],
+          "amounts_usd": [],
+          "quantity": 10,
+          "hubs": [
+            "EU-FRA"
+          ]
+        }
+      }
+    },
+    {
+      "span_id": "80b95c46e9764c1e",
+      "parent_id": "83e956ed99ef3a61",
+      "name": "classify keyword-rules",
+      "start_ms": 0.2,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "Need replacement check for CardioMab-50 at Frankfurt hub\nBefore we place an urgent order for 10 units of CardioMab-50 (PRD-104) from EU-FRA, is there any released stock available there right now?",
+        "gen_ai.output.messages": {
+          "requests": [
+            "stock_lookup"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "9caa8f7e44a5419a",
+      "parent_id": "7afb9d78f95b785f",
+      "name": "execute_tool lookup_account",
+      "start_ms": 0.3,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-014"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-014",
+          "name": "Charite Campus Virchow-Klinikum",
+          "type": "Hospital_Facility",
+          "parent_account_id": "ACC-003",
+          "tier": "Platinum",
+          "jurisdiction": "EU",
+          "licence_id": "EU-GDP-DE44112",
+          "licence_status": "ACTIVE",
+          "licence_expiry": "2027-12-31",
+          "licence_valid_today": true,
+          "verified_ship_to_address": "Augustenburger Platz 1, 13353 Berlin, Germany",
+          "contract_ref": "INHERIT_PARENT",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "d200b4764e86e7b4",
+      "parent_id": "7afb9d78f95b785f",
+      "name": "reason_over_graph",
+      "start_ms": 0.5,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.graph.parents": [
+          "ACC-003"
+        ],
+        "northstar.graph.covered_by": [
+          "MSA-CHARITE-2025"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "ACTIVE until 2027-12-31",
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "61f4085424e940fb",
+      "parent_id": "7afb9d78f95b785f",
+      "name": "resolve_terms",
+      "start_ms": 0.6,
+      "duration_ms": 0.3,
+      "attributes": {
+        "northstar.terms": []
+      }
+    },
+    {
+      "span_id": "7c3d5c533f750f4d",
+      "parent_id": "7afb9d78f95b785f",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 1.0,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "PRD-104",
+          "hub": "EU-FRA"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-1114",
+              "product_id": "PRD-104",
+              "hub": "EU-FRA",
+              "status": "QUARANTINE",
+              "expiry_date": "2027-06-15",
+              "usable_qty": 0,
+              "blocked_qty": 22,
+              "qa_notes": "QA hold for label adhesion check."
+            }
+          ],
+          "released_usable_total": 0
+        },
+        "northstar.tool.writes": false
+      }
+    }
+  ]
+}

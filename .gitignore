@@ -26,3 +26,7 @@ build/
 *.db
 *.sqlite
 *.sqlite3
+.gstack/
+
+# Local run state
+.streamlit/

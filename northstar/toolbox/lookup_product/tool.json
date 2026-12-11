@@ -1,0 +1,36 @@
+{
+  "name": "lookup_product",
+  "title": "Look up a product",
+  "category": "read",
+  "description": "Product master record: class, required temperature band, maximum cumulative excursion hours, unit price, whether it is controlled, handling notes. Numbers for stability questions come from here, not from policy text.",
+  "writes": false,
+  "version": "0.1.0",
+  "services": [
+    "lookup_product"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "product_id": {
+        "type": "string",
+        "pattern": "^PRD-[A-Z0-9-]+$",
+        "description": "e.g. PRD-101"
+      }
+    },
+    "required": [
+      "product_id"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "product_id": "PRD-204"
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "previewFirst": false
+  },
+  "policy": {
+    "timeout_s": 30,
+    "retries": 2
+  }
+}

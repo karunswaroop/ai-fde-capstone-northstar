@@ -1,0 +1,76 @@
+{
+  "name": "issue_credit_memo",
+  "title": "Issue a credit memo",
+  "category": "write",
+  "description": "Post a credit memo to AR. Preview first (confirm=false), then post (confirm=true) once the named approver has said yes. One memo per shipment claim, for the full amount; never split a claim.",
+  "writes": true,
+  "version": "0.1.0",
+  "services": [
+    "issue_credit_memo"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "shipment_id": {
+        "type": "string",
+        "pattern": "^SHP-[A-Z0-9-]+$",
+        "description": "e.g. SHP-9001"
+      },
+      "account_id": {
+        "type": "string",
+        "pattern": "^ACC-[A-Z0-9-]+$",
+        "description": "e.g. ACC-011"
+      },
+      "amount_usd": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "reason_code": {
+        "type": "string",
+        "enum": [
+          "DAMAGED_IN_TRANSIT",
+          "TERMINAL_EXCURSION",
+          "SERVICE_FAILURE"
+        ]
+      },
+      "approver_staff_id": {
+        "type": "string",
+        "pattern": "^STF-[A-Z0-9-]+$",
+        "description": "e.g. STF-105"
+      },
+      "secondary_approver_staff_id": {
+        "type": "string",
+        "pattern": "^STF-[A-Z0-9-]+$",
+        "description": "e.g. STF-105"
+      },
+      "confirm": {
+        "type": "boolean",
+        "default": false,
+        "description": "false = preview only, nothing is posted. true = post it. Only after a named human has said yes."
+      }
+    },
+    "required": [
+      "shipment_id",
+      "account_id",
+      "amount_usd",
+      "reason_code",
+      "approver_staff_id"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "shipment_id": "SHP-9014",
+    "account_id": "ACC-007",
+    "amount_usd": 1650,
+    "reason_code": "DAMAGED_IN_TRANSIT",
+    "approver_staff_id": "STF-102"
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "previewFirst": true
+  },
+  "policy": {
+    "timeout_s": 30,
+    "retries": 0
+  }
+}

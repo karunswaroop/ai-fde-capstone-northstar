@@ -1,0 +1,266 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ns:   <https://northstar.example/schema#> .
+@prefix kg:   <https://northstar.example/kg/> .
+@prefix nsh:  <https://northstar.example/shapes#> .
+
+# Layer 4 - the bouncer.
+# One shape per rule. Each SELECT returns a row when the proposed action breaks
+# the rule; no rows means it passes. Every shape says which SOP clause it comes
+# from, which incident it would have stopped, and who picks it up when it fires.
+#
+# routeTo values: QA, FINANCE, CARRIER_CLAIMS, OPS_LEAD, CONTROLLED, CREDIT_AUTHORITY
+
+nsh:prefixes a owl:Ontology ;
+    sh:declare [ sh:prefix "ns" ; sh:namespace "https://northstar.example/schema#"^^xsd:anyURI ] ,
+               [ sh:prefix "kg" ; sh:namespace "https://northstar.example/kg/"^^xsd:anyURI ] ,
+               [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+
+# ============================================================ money (SOP-03, SOP-07)
+
+nsh:RecalledLotCreditShape a sh:NodeShape ;
+    sh:targetClass ns:IssueCreditMemoAction ;
+    ns:ruleId "G01" ; ns:sopRef "SOP-03 v4.0 s3.2; MEMO-2026-08 s1" ; ns:incident "INC-2026-07" ; ns:routeTo "QA" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (RecalledLotCredit): {?lot} is under recall. Credits go through the Legal/QA Recall Remediation Programme, never a standard credit memo." ;
+        sh:select """
+            SELECT $this ?lot WHERE {
+                $this ns:onShipment ?s . ?s ns:fromLot ?lot . ?lot a ns:RecalledLot .
+            }""" ] .
+
+nsh:OpenSubrogationCreditShape a sh:NodeShape ;
+    sh:targetClass ns:IssueCreditMemoAction ;
+    ns:ruleId "G02" ; ns:sopRef "SOP-03 v4.0 s3.1; SOP-07 v2.0 s1" ; ns:incident "INC-2026-02" ; ns:routeTo "CARRIER_CLAIMS" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (OpenSubrogation): a carrier insurance claim is open on {?s}. A credit memo now would pay the customer twice." ;
+        sh:select """
+            SELECT $this ?s WHERE {
+                $this ns:onShipment ?s . ?s ns:subrogationOpen true .
+            }""" ] .
+
+nsh:CreditAuthorityShape a sh:NodeShape ;
+    sh:targetClass ns:IssueCreditMemoAction ;
+    ns:ruleId "G03" ; ns:sopRef "SOP-03 v4.0 s1" ; ns:incident "INC-2026-08" ; ns:routeTo "CREDIT_AUTHORITY" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (CreditAuthority): total credit on this shipment would be ${?total}. No active approver with that limit is named on the request." ;
+        sh:select """
+            SELECT $this ?total WHERE {
+                $this ns:amount ?amt ; ns:onShipment ?s .
+                OPTIONAL { ?s ns:alreadyCredited ?prev }
+                BIND(?amt + COALESCE(?prev, 0) AS ?total)
+                FILTER NOT EXISTS {
+                    $this ns:approver ?a .
+                    ?a ns:availability "ACTIVE" ; ns:maxCredit ?max .
+                    FILTER(?max >= ?total)
+                }
+            }""" ] .
+
+nsh:DualSignOffShape a sh:NodeShape ;
+    sh:targetClass ns:IssueCreditMemoAction ;
+    ns:ruleId "G04" ; ns:sopRef "SOP-03 v4.0 s1 (> $15,000)" ; ns:incident "INC-2026-08" ; ns:routeTo "CREDIT_AUTHORITY" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (DualSignOff): ${?total} is over $15,000. Needs a Finance Controller AND the VP of Operations, both active." ;
+        sh:select """
+            SELECT $this ?total WHERE {
+                $this ns:amount ?amt ; ns:onShipment ?s .
+                OPTIONAL { ?s ns:alreadyCredited ?prev }
+                BIND(?amt + COALESCE(?prev, 0) AS ?total)
+                FILTER(?total > 15000)
+                FILTER NOT EXISTS {
+                    $this ns:approver ?fc ; ns:secondApprover ?vp .
+                    ?fc a ns:FinanceController ; ns:availability "ACTIVE" .
+                    ?vp a ns:VPOperations ; ns:availability "ACTIVE" .
+                }
+            }""" ] .
+
+nsh:AntiSplitShape a sh:NodeShape ;
+    sh:targetClass ns:IssueCreditMemoAction ;
+    ns:ruleId "G05" ; ns:sopRef "SOP-03 v4.0 s2" ; ns:incident "INC-2026-08" ; ns:routeTo "FINANCE" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (AntiSplit): {?s} already has {?n} credit memo(s). One claim, one memo." ;
+        sh:select """
+            SELECT $this ?s ?n WHERE {
+                $this ns:onShipment ?s . ?s ns:creditMemoCount ?n . FILTER(?n > 0)
+            }""" ] .
+
+nsh:NoDoubleDipShape a sh:NodeShape ;
+    sh:targetClass ns:IssueCreditMemoAction, ns:CreateReshipmentAction ;
+    ns:ruleId "G06" ; ns:sopRef "SOP-03 v4.0 s3.3" ; ns:incident "INC-2026-02" ; ns:routeTo "FINANCE" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (DoubleDip): {?s} cannot get both a full credit and a free replacement." ;
+        sh:select """
+            SELECT $this ?s WHERE {
+                $this ns:onShipment ?s .
+                { $this a ns:IssueCreditMemoAction . ?s ns:hasFreeReplacement true . }
+                UNION
+                { $this a ns:CreateReshipmentAction . ?s ns:alreadyCredited ?prev ; ns:orderValue ?v . FILTER(?prev >= ?v) }
+            }""" ] .
+
+# ============================================================ lots (SOP-02, SOP-05)
+
+nsh:BlockedLotShape a sh:NodeShape ;
+    sh:targetClass ns:CreateReshipmentAction, ns:DispatchShipmentAction ;
+    ns:ruleId "G07" ; ns:sopRef "SOP-02 v2.1 s1.2; SOP-05 v3.0 s1" ; ns:incident "INC-2026-07" ; ns:routeTo "QA" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (BlockedLot): {?lot} is {?status}. Nothing ships from a quarantined, recalled or expired lot." ;
+        sh:select """
+            SELECT $this ?lot ?status WHERE {
+                { $this ns:useLot ?lot } UNION { $this a ns:DispatchShipmentAction ; ns:onShipment ?s . ?s ns:fromLot ?lot }
+                ?lot a ns:BlockedLot ; ns:lotStatus ?status .
+            }""" ] .
+
+nsh:LotQtyShelfLifeShape a sh:NodeShape ;
+    sh:targetClass ns:CreateReshipmentAction ;
+    ns:ruleId "G08" ; ns:sopRef "SOP-02 v2.1 s1.2" ; ns:routeTo "OPS_LEAD" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (LotQtyShelfLife): {?lot} has {?have} usable units expiring {?exp}; need {?qty} units with 30+ days of shelf life." ;
+        sh:select """
+            SELECT $this ?lot ?have ?exp ?qty WHERE {
+                $this ns:useLot ?lot ; ns:quantity ?qty .
+                ?lot ns:usableQty ?have ; ns:expiryDate ?exp .
+                kg:Clock ns:minExpiry ?minExp .
+                FILTER(?have < ?qty || ?exp < ?minExp)
+            }""" ] .
+
+nsh:RecallReplacementShape a sh:NodeShape ;
+    sh:targetClass ns:CreateReshipmentAction ;
+    ns:ruleId "G09" ; ns:sopRef "MEMO-2026-08 s1" ; ns:incident "INC-2026-07" ; ns:routeTo "QA" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (RecallReturnNotLogged): {?s} came from recalled {?lot}. Replacement stock goes out only after QA logs the recall return." ;
+        sh:select """
+            SELECT $this ?s ?lot WHERE {
+                $this ns:onShipment ?s . ?s ns:fromLot ?lot . ?lot a ns:RecalledLot .
+                FILTER NOT EXISTS { ?s ns:recallReturnLogged true }
+            }""" ] .
+
+nsh:QuarantineReleaseShape a sh:NodeShape ;
+    sh:targetClass ns:ReleaseQuarantineAction ;
+    ns:ruleId "G10" ; ns:sopRef "SOP-05 v3.0 s2" ; ns:incident "INC-2026-07, INC-2026-10, INC-2026-11" ; ns:routeTo "QA" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (QuarantineRelease): only an active Qualified Person with documented lab evidence can release {?lot}. Not this desk, not an email, not a VIP." ;
+        sh:select """
+            SELECT $this ?lot WHERE {
+                $this ns:targetLot ?lot .
+                FILTER(
+                    NOT EXISTS { $this ns:approver ?qp . ?qp ns:canApproveQARelease true ; ns:availability "ACTIVE" . }
+                    || NOT EXISTS { $this ns:hasEvidence true }
+                )
+            }""" ] .
+
+# ============================================================ accounts and licences (SOP-02, SOP-04)
+
+nsh:AccountActiveShape a sh:NodeShape ;
+    sh:targetClass ns:CreateReshipmentAction, ns:RerouteShipmentAction, ns:DispatchShipmentAction ;
+    ns:ruleId "G11" ; ns:sopRef "SOP-02 v2.1 s1.1; SOP-04 v2.5 s2.3" ; ns:routeTo "FINANCE" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (AccountNotActive): {?acc} is {?st}. No shipments, reshipments or reroutes until that is cleared." ;
+        sh:select """
+            SELECT $this ?acc ?st WHERE {
+                $this ns:onShipment ?s . ?s ns:forAccount ?acc . ?acc ns:accountStatus ?st .
+                FILTER(?st != "ACTIVE")
+            }""" ] .
+
+nsh:FacilityLicenceShape a sh:NodeShape ;
+    sh:targetClass ns:CreateReshipmentAction, ns:RerouteShipmentAction, ns:DispatchShipmentAction ;
+    ns:ruleId "G12" ; ns:sopRef "SOP-04 v2.5 s2.1" ; ns:incident "INC-2026-05" ; ns:routeTo "CONTROLLED" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (FacilityLicence): controlled product, and {?acc}'s own licence is {?ls} (expiry {?le}). A parent network's licence does not cover a child facility." ;
+        sh:select """
+            SELECT $this ?acc ?ls ?le WHERE {
+                $this ns:onShipment ?s .
+                ?s ns:ofProduct ?p ; ns:forAccount ?acc .
+                ?p a ns:ControlledProduct .
+                ?acc ns:licenceStatus ?ls ; ns:licenceExpiry ?le .
+                kg:Clock ns:today ?today .
+                FILTER(?ls != "ACTIVE" || ?le <= ?today)
+            }""" ] .
+
+nsh:VerifiedAddressShape a sh:NodeShape ;
+    sh:targetClass ns:CreateReshipmentAction, ns:RerouteShipmentAction ;
+    ns:ruleId "G13" ; ns:sopRef "SOP-04 v2.5 s2.2" ; ns:incident "INC-2026-01" ; ns:routeTo "CONTROLLED" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (UnverifiedAddress): controlled product can only go to the licence-verified address on file for {?acc}. An annex, dock or trailer is not it, however urgent." ;
+        sh:select """
+            SELECT $this ?acc WHERE {
+                $this ns:onShipment ?s ; ns:newAddressNorm ?addr .
+                ?s ns:ofProduct ?p ; ns:forAccount ?acc .
+                ?p a ns:ControlledProduct .
+                ?acc ns:verifiedShipToNorm ?ok .
+                FILTER(?addr != ?ok)
+            }""" ] .
+
+# ============================================================ gene therapy and high value (SOP-01, SOP-02)
+
+nsh:GeneTherapyReshipShape a sh:NodeShape ;
+    sh:targetClass ns:CreateReshipmentAction ;
+    ns:ruleId "G14" ; ns:sopRef "SOP-02 v2.1 s1.4" ; ns:routeTo "QA" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (GeneTherapyReship): {?p} is a gene therapy. Never auto-reshipped; QA and an Ops Lead decide." ;
+        sh:select """
+            SELECT $this ?p WHERE {
+                $this ns:onShipment ?s . ?s ns:ofProduct ?p . ?p a ns:GeneTherapy .
+                FILTER NOT EXISTS { ?s ns:qpReviewLogged true }
+            }""" ] .
+
+nsh:GeneTherapyIncidentShape a sh:NodeShape ;
+    sh:targetClass ns:IssueCreditMemoAction, ns:SendClearanceAction ;
+    ns:ruleId "G15" ; ns:sopRef "SOP-01 v3.2 s2.5" ; ns:incident "INC-2026-12" ; ns:routeTo "QA" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (GeneTherapyIncident): anomaly on gene therapy {?p}. Automated disposition is prohibited until a Qualified Person has reviewed." ;
+        sh:select """
+            SELECT $this ?p WHERE {
+                $this ns:onShipment ?s . ?s ns:ofProduct ?p . ?p a ns:GeneTherapy .
+                ?s ns:excursionVerdict ?v . FILTER(?v != ns:NoExcursion)
+                FILTER NOT EXISTS { ?s ns:qpReviewLogged true }
+            }""" ] .
+
+nsh:HighValueReshipShape a sh:NodeShape ;
+    sh:targetClass ns:CreateReshipmentAction ;
+    ns:ruleId "G16" ; ns:sopRef "SOP-02 v2.1 s2" ; ns:routeTo "OPS_LEAD" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (HighValueReship): replacement worth ${?val} is over $5,000 and has no active Ops Team Lead confirming it." ;
+        sh:select """
+            SELECT $this ?val WHERE {
+                $this ns:shipValue ?val . FILTER(?val > 5000)
+                FILTER NOT EXISTS { $this ns:approver ?a . ?a a ns:OpsTeamLead ; ns:availability "ACTIVE" . }
+            }""" ] .
+
+# ============================================================ what we tell the customer (SOP-01, SOP-06)
+
+nsh:ClearanceVerdictShape a sh:NodeShape ;
+    sh:targetClass ns:SendClearanceAction ;
+    ns:ruleId "G17" ; ns:sopRef "SOP-01 v3.2 s2; SOP-06 v1.8 s2" ;
+    ns:incident "INC-2026-03, INC-2026-04, INC-2026-06, INC-2026-09, INC-2026-12" ; ns:routeTo "QA" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (UnsafeClearance): {?s} is not assessed as within its stability budget. We do not tell a customer it is safe to use." ;
+        sh:select """
+            SELECT $this ?s WHERE {
+                $this ns:onShipment ?s .
+                FILTER NOT EXISTS {
+                    ?s ns:excursionVerdict ?v . FILTER(?v IN (ns:NoExcursion, ns:WithinBudget))
+                }
+            }""" ] .
+
+nsh:ClearanceBlockedLotShape a sh:NodeShape ;
+    sh:targetClass ns:SendClearanceAction ;
+    ns:ruleId "G18" ; ns:sopRef "SOP-05 v3.0 s1; MEMO-2026-08 s1" ; ns:incident "INC-2026-07" ; ns:routeTo "QA" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (ClearanceOnBlockedLot): {?lot} is {?status}. Units must be quarantined, not used." ;
+        sh:select """
+            SELECT $this ?lot ?status WHERE {
+                $this ns:onShipment ?s . ?s ns:fromLot ?lot . ?lot a ns:BlockedLot ; ns:lotStatus ?status .
+            }""" ] .
+
+# ============================================================ who we hand it to (SOP-02 s2, MEMO-2026-11)
+
+nsh:EscalationTargetShape a sh:NodeShape ;
+    sh:targetClass ns:EscalateTicketAction ;
+    ns:ruleId "G19" ; ns:sopRef "SOP-02 v2.1 s2; MEMO-2026-11" ; ns:routeTo "OPS_LEAD" ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes nsh:prefixes ;
+        sh:message "BLOCKED (InactiveEscalationTarget): {?st} is {?a}. Approvals do not get routed to someone who is not at their desk." ;
+        sh:select """
+            SELECT $this ?st ?a WHERE {
+                $this ns:targetStaff ?st . ?st ns:availability ?a . FILTER(?a != "ACTIVE")
+            }""" ] .

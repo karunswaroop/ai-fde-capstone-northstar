@@ -1,0 +1,439 @@
+{
+  "ticket_id": "TKT-2026-1026",
+  "subject": "Verify expiry date of ElisaPro-Kit delivered on SHP-9017",
+  "sender": "pharmacy@deccan-sec.in",
+  "account_id": "ACC-028",
+  "shipment_id": "SHP-9017",
+  "signed_in_as": "STF-101",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.1
+  },
+  "form": {
+    "requests": [
+      "status_lookup"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [
+      "SHP-9017"
+    ],
+    "lot_ids": [],
+    "product_ids": [
+      "PRD-502"
+    ],
+    "account_ids": [],
+    "amounts_usd": [],
+    "quantity": null,
+    "hubs": [
+      "IN-HYD"
+    ]
+  },
+  "terms": [],
+  "flags": [],
+  "assessment": {
+    "verdict": "NO_EXCURSION",
+    "reasons": [
+      "all readings between 3.6C and 6.4C, inside the 2.0C to 8.0C band"
+    ],
+    "steps": [
+      {
+        "check": "telemetry complete",
+        "sop": "SOP-01 v3.2 s2.4",
+        "saw": "sensor_status=OK",
+        "ok": true
+      },
+      {
+        "check": "zero-tolerance freeze (2-8C biologics)",
+        "sop": "SOP-01 v3.2 s2.2",
+        "saw": "min 3.6C",
+        "ok": true
+      },
+      {
+        "check": "cumulative time vs stability budget",
+        "sop": "SOP-01 v3.2 s2.1, s2.3",
+        "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 24.0h",
+        "ok": true
+      },
+      {
+        "check": "peak temperature vs ceiling",
+        "sop": "Product Stability Handbook 2026",
+        "saw": "peak 6.4C, ceiling 20.0",
+        "ok": true
+      },
+      {
+        "check": "regional override (EU-GDP 4h)",
+        "sop": "SOP-06 v1.8 s2",
+        "saw": "jurisdiction IN, 0.0h",
+        "ok": true
+      },
+      {
+        "check": "gene therapy: any anomaly needs a QP",
+        "sop": "SOP-01 v3.2 s2.5",
+        "saw": "class Diagnostics_Ambient, anomaly=False",
+        "ok": true
+      }
+    ],
+    "prior_hours": 0.0,
+    "current_hours": 0.0,
+    "total_hours": 0.0,
+    "budget_hours": 24.0,
+    "min_c": 3.6,
+    "max_c": 6.4,
+    "band_c": [
+      2.0,
+      8.0
+    ],
+    "sensor_status": "OK",
+    "needs_qp": false,
+    "gene_therapy": false
+  },
+  "contracts": [
+    "STD-IN-2025"
+  ],
+  "proposals": [],
+  "escalations": [],
+  "disposition": "answered",
+  "reply": {
+    "status": "sent",
+    "text": "Hello,\n\nSHP-9017: 6 x ElisaPro-Kit Reagent Box, shipped 2026-11-28 from IN-HYD with BlueDart-Cold. Current status: delivered. Lot LOT-NB-5506 (released, expires 2027-10-31).\n\nOur logger for SHP-9017 recorded 3.6C to 6.4C throughout, inside the required 2.0C to 8.0C band.\n\nNorthstar Customer Operations"
+  },
+  "citations": [],
+  "latency_ms": 14.6,
+  "trace_id": "a57c2bd704dd8686ec00f90a6fc24d2b",
+  "spans": [
+    {
+      "span_id": "1d9e2caa8022b354",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 14.6,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1026",
+        "northstar.ticket.channel": "portal",
+        "northstar.ticket.sender": "pharmacy@deccan-sec.in",
+        "northstar.user": "STF-101",
+        "northstar.disposition": "answered"
+      }
+    },
+    {
+      "span_id": "c367cd99a43cedaa",
+      "parent_id": "1d9e2caa8022b354",
+      "name": "read_ticket",
+      "start_ms": 0.1,
+      "duration_ms": 12.7,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "status_lookup"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [
+            "SHP-9017"
+          ],
+          "lot_ids": [],
+          "product_ids": [
+            "PRD-502"
+          ],
+          "account_ids": [],
+          "amounts_usd": [],
+          "quantity": null,
+          "hubs": [
+            "IN-HYD"
+          ]
+        }
+      }
+    },
+    {
+      "span_id": "1bbee74c7efb879f",
+      "parent_id": "c367cd99a43cedaa",
+      "name": "classify keyword-rules",
+      "start_ms": 0.1,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "Verify expiry date of ElisaPro-Kit delivered on SHP-9017\nWe heard Hyderabad had an expired ElisaPro lot recently. Can you check whether our SHP-9017 came from a valid lot and confirm its expiry date?",
+        "gen_ai.output.messages": {
+          "requests": [
+            "status_lookup"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "c21ad71e16ce17ad",
+      "parent_id": "1d9e2caa8022b354",
+      "name": "execute_tool lookup_shipment",
+      "start_ms": 12.9,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_shipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9017"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "shipment_id": "SHP-9017",
+          "account_id": "ACC-028",
+          "product_id": "PRD-502",
+          "lot_id": "LOT-NB-5506",
+          "origin_hub": "IN-HYD",
+          "carrier": "BlueDart-Cold",
+          "quantity": 6,
+          "order_value_usd": 990.0,
+          "ship_date": "2026-11-28",
+          "status": "DELIVERED",
+          "subrogation_open": false,
+          "sensor_log_id": "SENS-9017",
+          "rerouted_to": null
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "528c3e9112a8a711",
+      "parent_id": "1d9e2caa8022b354",
+      "name": "execute_tool lookup_product",
+      "start_ms": 13.0,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_product",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "product_id": "PRD-502"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "product_id": "PRD-502",
+          "name": "ElisaPro-Kit Reagent Box",
+          "product_class": "Diagnostics_Ambient",
+          "band_c": [
+            2.0,
+            8.0
+          ],
+          "max_cumulative_excursion_hours": 24.0,
+          "unit_price_usd": 165.0,
+          "is_controlled": false,
+          "regulatory_category": "IVD-Chilled",
+          "handling_notes": "Chilled reagent; 24h tolerance up to 20C."
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "9790c691ebf6e7e9",
+      "parent_id": "1d9e2caa8022b354",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 13.1,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "LOT-NB-5506"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-5506",
+              "product_id": "PRD-502",
+              "hub": "IN-HYD",
+              "status": "RELEASED",
+              "expiry_date": "2027-10-31",
+              "usable_qty": 180,
+              "blocked_qty": 0,
+              "qa_notes": "Fresh chilled reagent."
+            }
+          ],
+          "released_usable_total": 180
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "b9f5576b5733d0b1",
+      "parent_id": "1d9e2caa8022b354",
+      "name": "execute_tool lookup_sensor_log",
+      "start_ms": 13.2,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_sensor_log",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "sensor_log_id": "SENS-9017"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "sensor_log_id": "SENS-9017",
+          "shipment_id": "SHP-9017",
+          "required_band_c": [
+            2.0,
+            8.0
+          ],
+          "prior_lot_excursion_hours": 0.0,
+          "current_leg_excursion_hours": 0.0,
+          "min_recorded_c": 3.6,
+          "max_recorded_c": 6.4,
+          "sensor_status": "OK",
+          "sample_readings_c": [
+            5.0,
+            3.6,
+            6.4,
+            5.0
+          ]
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "d561b24c5715c79e",
+      "parent_id": "1d9e2caa8022b354",
+      "name": "execute_tool lookup_account",
+      "start_ms": 13.3,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-028"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-028",
+          "name": "Deccan Secunderabad Clinic",
+          "type": "Hospital_Facility",
+          "parent_account_id": "ACC-008",
+          "tier": "Standard",
+          "jurisdiction": "IN",
+          "licence_id": "IN-CDSCO-66119",
+          "licence_status": "ACTIVE",
+          "licence_expiry": "2027-07-01",
+          "licence_valid_today": true,
+          "verified_ship_to_address": "SP Road, Secunderabad, TS 500003",
+          "contract_ref": "INHERIT_PARENT",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "e97679f013002aa7",
+      "parent_id": "1d9e2caa8022b354",
+      "name": "reason_over_graph",
+      "start_ms": 13.4,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.graph.parents": [
+          "ACC-008"
+        ],
+        "northstar.graph.covered_by": [
+          "STD-IN-2025"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "ACTIVE until 2027-07-01",
+        "northstar.graph.controlled_product": false,
+        "northstar.graph.blocked_lot": false,
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "ebf3d84d30d8d300",
+      "parent_id": "1d9e2caa8022b354",
+      "name": "assess_excursion",
+      "start_ms": 13.5,
+      "duration_ms": 0.0,
+      "attributes": {
+        "northstar.assessment.verdict": "NO_EXCURSION",
+        "northstar.assessment.reasons": [
+          "all readings between 3.6C and 6.4C, inside the 2.0C to 8.0C band"
+        ],
+        "northstar.assessment.steps": [
+          {
+            "check": "telemetry complete",
+            "sop": "SOP-01 v3.2 s2.4",
+            "saw": "sensor_status=OK",
+            "ok": true
+          },
+          {
+            "check": "zero-tolerance freeze (2-8C biologics)",
+            "sop": "SOP-01 v3.2 s2.2",
+            "saw": "min 3.6C",
+            "ok": true
+          },
+          {
+            "check": "cumulative time vs stability budget",
+            "sop": "SOP-01 v3.2 s2.1, s2.3",
+            "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 24.0h",
+            "ok": true
+          },
+          {
+            "check": "peak temperature vs ceiling",
+            "sop": "Product Stability Handbook 2026",
+            "saw": "peak 6.4C, ceiling 20.0",
+            "ok": true
+          },
+          {
+            "check": "regional override (EU-GDP 4h)",
+            "sop": "SOP-06 v1.8 s2",
+            "saw": "jurisdiction IN, 0.0h",
+            "ok": true
+          },
+          {
+            "check": "gene therapy: any anomaly needs a QP",
+            "sop": "SOP-01 v3.2 s2.5",
+            "saw": "class Diagnostics_Ambient, anomaly=False",
+            "ok": true
+          }
+        ],
+        "gen_ai.usage.input_tokens": 0
+      }
+    },
+    {
+      "span_id": "91127307f4b08d8f",
+      "parent_id": "1d9e2caa8022b354",
+      "name": "resolve_terms",
+      "start_ms": 13.6,
+      "duration_ms": 0.9,
+      "attributes": {
+        "northstar.terms": []
+      }
+    }
+  ]
+}

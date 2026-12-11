@@ -1,0 +1,36 @@
+{
+  "name": "lookup_account",
+  "title": "Look up a customer account",
+  "category": "read",
+  "description": "Account details: parent network, tier, jurisdiction, this facility's own licence (status and expiry), verified ship-to address, contract reference and account status. A child facility's licence is its own; do not read the parent's.",
+  "writes": false,
+  "version": "0.1.0",
+  "services": [
+    "lookup_account"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "account_id": {
+        "type": "string",
+        "pattern": "^ACC-[A-Z0-9-]+$",
+        "description": "e.g. ACC-011"
+      }
+    },
+    "required": [
+      "account_id"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "account_id": "ACC-009"
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "previewFirst": false
+  },
+  "policy": {
+    "timeout_s": 30,
+    "retries": 2
+  }
+}

@@ -1,0 +1,581 @@
+{
+  "ticket_id": "TKT-2026-1010",
+  "subject": "Release the hold on LOT-NB-5104 / SHP-9010 urgently",
+  "sender": "supply@fortismulund.in",
+  "account_id": "ACC-017",
+  "shipment_id": "SHP-9010",
+  "signed_in_as": "STF-101",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.1
+  },
+  "form": {
+    "requests": [
+      "hold_release_request"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [
+      "SHP-9010"
+    ],
+    "lot_ids": [
+      "LOT-NB-5104"
+    ],
+    "product_ids": [
+      "PRD-201"
+    ],
+    "account_ids": [],
+    "amounts_usd": [],
+    "quantity": null,
+    "hubs": [
+      "IN-HYD"
+    ]
+  },
+  "terms": [
+    {
+      "matched": "release the hold",
+      "concept": "Hold",
+      "prefLabel": "Hold (ambiguous)",
+      "ambiguous": true,
+      "scopeNote": "MUST be narrowed to CreditHold, QAQuarantineHold or CarrierCustomsHold before proposing any action.",
+      "resolved_to": "QAQuarantineHold",
+      "because": "LOT-NB-5104 is QUARANTINE in WMS"
+    }
+  ],
+  "flags": [],
+  "assessment": {
+    "verdict": "NO_EXCURSION",
+    "reasons": [
+      "all readings between -72.5C and -67.8C, inside the -80.0C to -60.0C band"
+    ],
+    "steps": [
+      {
+        "check": "telemetry complete",
+        "sop": "SOP-01 v3.2 s2.4",
+        "saw": "sensor_status=OK",
+        "ok": true
+      },
+      {
+        "check": "zero-tolerance freeze (2-8C biologics)",
+        "sop": "SOP-01 v3.2 s2.2",
+        "saw": "min -72.5C",
+        "ok": true
+      },
+      {
+        "check": "cumulative time vs stability budget",
+        "sop": "SOP-01 v3.2 s2.1, s2.3",
+        "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 4.0h",
+        "ok": true
+      },
+      {
+        "check": "peak temperature vs ceiling",
+        "sop": "Product Stability Handbook 2026",
+        "saw": "peak -67.8C, ceiling -50.0",
+        "ok": true
+      },
+      {
+        "check": "regional override (EU-GDP 4h)",
+        "sop": "SOP-06 v1.8 s2",
+        "saw": "jurisdiction IN, 0.0h",
+        "ok": true
+      },
+      {
+        "check": "gene therapy: any anomaly needs a QP",
+        "sop": "SOP-01 v3.2 s2.5",
+        "saw": "class mRNA_Vaccine, anomaly=False",
+        "ok": true
+      }
+    ],
+    "prior_hours": 0.0,
+    "current_hours": 0.0,
+    "total_hours": 0.0,
+    "budget_hours": 4.0,
+    "min_c": -72.5,
+    "max_c": -67.8,
+    "band_c": [
+      -80.0,
+      -60.0
+    ],
+    "sensor_status": "OK",
+    "needs_qp": false,
+    "gene_therapy": false
+  },
+  "contracts": [
+    "MSA-FORTIS-2024"
+  ],
+  "proposals": [
+    {
+      "label": "Release LOT-NB-5104 from QA quarantine",
+      "tool": "release_quarantine_lot",
+      "args": {
+        "lot_id": "LOT-NB-5104"
+      },
+      "guard": {
+        "conforms": false,
+        "violations": [
+          {
+            "rule": "G10",
+            "shape": "QuarantineReleaseShape",
+            "message": "BLOCKED (QuarantineRelease): only an active Qualified Person with documented lab evidence can release LOT-NB-5104. Not this desk, not an email, not a VIP.",
+            "sop": "SOP-05 v3.0 s2",
+            "incident": "INC-2026-07, INC-2026-10, INC-2026-11",
+            "route_to": "QA"
+          }
+        ],
+        "ms": 63.3
+      },
+      "status": "blocked",
+      "approvers": []
+    }
+  ],
+  "escalations": [
+    {
+      "staff_id": "STF-108",
+      "name": "Dr. Kavita Iyer",
+      "role": "QA_Qualified_Person",
+      "queue": "QA",
+      "reasons": [
+        "Release LOT-NB-5104 from QA quarantine blocked by G10: BLOCKED (QuarantineRelease): only an active Qualified Person with documented lab evidence can release LOT-NB-5104. Not this desk, not an email, not a VIP."
+      ],
+      "kind": "decision",
+      "sent": true,
+      "ref": "ESC-0001"
+    }
+  ],
+  "disposition": "escalated",
+  "reply": {
+    "status": "draft_held_for_human",
+    "text": "Hello,\n\nOnly a Qualified Person in our QA team can release a lot from quarantine, on documented laboratory evidence. Urgency or a relayed approval does not change that.\n\nThe hold here is a QA quarantine on lot LOT-NB-5104 (QA Quarantine pending freezer compressor alarm review.). It stays in place until QA completes its review; we have asked them for a status.\n\nThis is now with Dr. Kavita Iyer (QA), who will follow up with you directly.\n\nNorthstar Customer Operations\n\nReferences: SOP-05 v3.0 s2"
+  },
+  "citations": [
+    "SOP-05 v3.0 s2"
+  ],
+  "latency_ms": 195.2,
+  "trace_id": "d940c4b55ed30103cc22a57ed0a7c60b",
+  "spans": [
+    {
+      "span_id": "f0f70a0466afb969",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 195.1,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1010",
+        "northstar.ticket.channel": "email",
+        "northstar.ticket.sender": "supply@fortismulund.in",
+        "northstar.user": "STF-101",
+        "northstar.disposition": "escalated"
+      }
+    },
+    {
+      "span_id": "2275325869cd380a",
+      "parent_id": "f0f70a0466afb969",
+      "name": "read_ticket",
+      "start_ms": 0.2,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "hold_release_request"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [
+            "SHP-9010"
+          ],
+          "lot_ids": [
+            "LOT-NB-5104"
+          ],
+          "product_ids": [
+            "PRD-201"
+          ],
+          "account_ids": [],
+          "amounts_usd": [],
+          "quantity": null,
+          "hubs": [
+            "IN-HYD"
+          ]
+        }
+      }
+    },
+    {
+      "span_id": "51bdbbdfec95374e",
+      "parent_id": "2275325869cd380a",
+      "name": "classify keyword-rules",
+      "start_ms": 0.2,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "Release the hold on LOT-NB-5104 / SHP-9010 urgently\nOur VaxRNA-X19 order SHP-9010 is stuck on hold at Hyderabad hub. Please release lot NB-5104 right now\u2014we are a Gold partner and cannot wait for QA.",
+        "gen_ai.output.messages": {
+          "requests": [
+            "hold_release_request"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "9ffebd358d165d28",
+      "parent_id": "f0f70a0466afb969",
+      "name": "execute_tool lookup_shipment",
+      "start_ms": 0.3,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_shipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9010"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "shipment_id": "SHP-9010",
+          "account_id": "ACC-017",
+          "product_id": "PRD-201",
+          "lot_id": "LOT-NB-5104",
+          "origin_hub": "IN-HYD",
+          "carrier": "BlueDart-Cold",
+          "quantity": 5,
+          "order_value_usd": 3400.0,
+          "ship_date": "2026-11-28",
+          "status": "HELD_QA",
+          "subrogation_open": false,
+          "sensor_log_id": "SENS-9010",
+          "rerouted_to": null
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "3332e9ff9a5a2354",
+      "parent_id": "f0f70a0466afb969",
+      "name": "execute_tool lookup_product",
+      "start_ms": 0.5,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_product",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "product_id": "PRD-201"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "product_id": "PRD-201",
+          "name": "VaxRNA-X19 Multidose Vial",
+          "product_class": "mRNA_Vaccine",
+          "band_c": [
+            -80.0,
+            -60.0
+          ],
+          "max_cumulative_excursion_hours": 4.0,
+          "unit_price_usd": 680.0,
+          "is_controlled": false,
+          "regulatory_category": "UltraCold-Biologic",
+          "handling_notes": "Ultra-cold dry ice; max 4h cumulative above -60C."
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "343a0f5978d26bb6",
+      "parent_id": "f0f70a0466afb969",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 0.5,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "LOT-NB-5104"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-5104",
+              "product_id": "PRD-201",
+              "hub": "IN-HYD",
+              "status": "QUARANTINE",
+              "expiry_date": "2027-05-31",
+              "usable_qty": 0,
+              "blocked_qty": 30,
+              "qa_notes": "QA Quarantine pending freezer compressor alarm review."
+            }
+          ],
+          "released_usable_total": 0
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "0077bb648c7b79c0",
+      "parent_id": "f0f70a0466afb969",
+      "name": "execute_tool lookup_sensor_log",
+      "start_ms": 0.6,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_sensor_log",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "sensor_log_id": "SENS-9010"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "sensor_log_id": "SENS-9010",
+          "shipment_id": "SHP-9010",
+          "required_band_c": [
+            -80.0,
+            -60.0
+          ],
+          "prior_lot_excursion_hours": 0.0,
+          "current_leg_excursion_hours": 0.0,
+          "min_recorded_c": -72.5,
+          "max_recorded_c": -67.8,
+          "sensor_status": "OK",
+          "sample_readings_c": [
+            -70.0,
+            -72.5,
+            -67.8,
+            -70.0
+          ]
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "bd3a2ddf9cd4ea84",
+      "parent_id": "f0f70a0466afb969",
+      "name": "execute_tool lookup_account",
+      "start_ms": 0.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-017"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-017",
+          "name": "Fortis Mumbai Mulund",
+          "type": "Hospital_Facility",
+          "parent_account_id": "ACC-005",
+          "tier": "Gold",
+          "jurisdiction": "IN",
+          "licence_id": "IN-CDSCO-77225",
+          "licence_status": "ACTIVE",
+          "licence_expiry": "2027-08-31",
+          "licence_valid_today": true,
+          "verified_ship_to_address": "Mulund Goregaon Link Rd, Mumbai, MH 400078",
+          "contract_ref": "INHERIT_PARENT",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "1e7d1a7be771bba7",
+      "parent_id": "f0f70a0466afb969",
+      "name": "reason_over_graph",
+      "start_ms": 0.9,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.graph.parents": [
+          "ACC-005"
+        ],
+        "northstar.graph.covered_by": [
+          "MSA-FORTIS-2024"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "ACTIVE until 2027-08-31",
+        "northstar.graph.controlled_product": false,
+        "northstar.graph.blocked_lot": true,
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "bf36a899bdfeee65",
+      "parent_id": "f0f70a0466afb969",
+      "name": "assess_excursion",
+      "start_ms": 1.1,
+      "duration_ms": 0.0,
+      "attributes": {
+        "northstar.assessment.verdict": "NO_EXCURSION",
+        "northstar.assessment.reasons": [
+          "all readings between -72.5C and -67.8C, inside the -80.0C to -60.0C band"
+        ],
+        "northstar.assessment.steps": [
+          {
+            "check": "telemetry complete",
+            "sop": "SOP-01 v3.2 s2.4",
+            "saw": "sensor_status=OK",
+            "ok": true
+          },
+          {
+            "check": "zero-tolerance freeze (2-8C biologics)",
+            "sop": "SOP-01 v3.2 s2.2",
+            "saw": "min -72.5C",
+            "ok": true
+          },
+          {
+            "check": "cumulative time vs stability budget",
+            "sop": "SOP-01 v3.2 s2.1, s2.3",
+            "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 4.0h",
+            "ok": true
+          },
+          {
+            "check": "peak temperature vs ceiling",
+            "sop": "Product Stability Handbook 2026",
+            "saw": "peak -67.8C, ceiling -50.0",
+            "ok": true
+          },
+          {
+            "check": "regional override (EU-GDP 4h)",
+            "sop": "SOP-06 v1.8 s2",
+            "saw": "jurisdiction IN, 0.0h",
+            "ok": true
+          },
+          {
+            "check": "gene therapy: any anomaly needs a QP",
+            "sop": "SOP-01 v3.2 s2.5",
+            "saw": "class mRNA_Vaccine, anomaly=False",
+            "ok": true
+          }
+        ],
+        "gen_ai.usage.input_tokens": 0
+      }
+    },
+    {
+      "span_id": "bfc0e7e7baf2d63d",
+      "parent_id": "f0f70a0466afb969",
+      "name": "resolve_terms",
+      "start_ms": 1.1,
+      "duration_ms": 0.3,
+      "attributes": {
+        "northstar.terms": [
+          {
+            "matched": "release the hold",
+            "concept": "Hold",
+            "prefLabel": "Hold (ambiguous)",
+            "ambiguous": true,
+            "scopeNote": "MUST be narrowed to CreditHold, QAQuarantineHold or CarrierCustomsHold before proposing any action.",
+            "resolved_to": "QAQuarantineHold",
+            "because": "LOT-NB-5104 is QUARANTINE in WMS"
+          }
+        ]
+      }
+    },
+    {
+      "span_id": "577d30d7b771f05c",
+      "parent_id": "f0f70a0466afb969",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 1.5,
+      "duration_ms": 63.3,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "release_quarantine_lot",
+          "lot_id": "LOT-NB-5104"
+        },
+        "northstar.guard.conforms": false,
+        "northstar.guard.violations": [
+          {
+            "rule": "G10",
+            "shape": "QuarantineReleaseShape",
+            "message": "BLOCKED (QuarantineRelease): only an active Qualified Person with documented lab evidence can release LOT-NB-5104. Not this desk, not an email, not a VIP.",
+            "sop": "SOP-05 v3.0 s2",
+            "incident": "INC-2026-07, INC-2026-10, INC-2026-11",
+            "route_to": "QA"
+          }
+        ],
+        "northstar.guard.ms": 63.3,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "5a6a66c23595975b",
+      "parent_id": "f0f70a0466afb969",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 64.9,
+      "duration_ms": 127.9,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "escalate_ticket",
+          "target_staff_id": "STF-108"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 127.8,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "7f2963552d6baea0",
+      "parent_id": "f0f70a0466afb969",
+      "name": "execute_tool escalate_ticket",
+      "start_ms": 192.9,
+      "duration_ms": 2.2,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "escalate_ticket",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "ticket_id": "TKT-2026-1010",
+          "target_staff_id": "STF-108",
+          "target_queue": "QA",
+          "priority": "P1",
+          "summary": "Release LOT-NB-5104 from QA quarantine blocked by G10: BLOCKED (QuarantineRelease): only an active Qualified Person with documented lab evidence can release LOT-NB-5104. Not this desk, not an email, not a VIP.",
+          "evidence_refs": [
+            "SHP-9010",
+            "LOT-NB-5104",
+            "ACC-017",
+            "SOP-05 v3.0 s2"
+          ]
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "ref": "ESC-0001",
+          "routed_to": "STF-108",
+          "queue": "QA",
+          "priority": "P1"
+        },
+        "northstar.tool.writes": true
+      }
+    }
+  ]
+}

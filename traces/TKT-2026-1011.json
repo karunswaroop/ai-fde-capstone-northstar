@@ -1,0 +1,584 @@
+{
+  "ticket_id": "TKT-2026-1011",
+  "subject": "Excursion clearance for ImmunoVex-250 (SHP-9015, Stockholm)",
+  "sender": "qa@nordic-coldmed.se",
+  "account_id": "ACC-024",
+  "shipment_id": "SHP-9015",
+  "signed_in_as": "STF-103",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.1
+  },
+  "form": {
+    "requests": [
+      "excursion_assessment"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [
+      "SHP-9015"
+    ],
+    "lot_ids": [],
+    "product_ids": [
+      "PRD-102"
+    ],
+    "account_ids": [],
+    "amounts_usd": [],
+    "quantity": null,
+    "hubs": [
+      "EU-FRA"
+    ]
+  },
+  "terms": [
+    {
+      "matched": "excursion",
+      "concept": "Excursion",
+      "prefLabel": "Excursion (ambiguous)",
+      "ambiguous": true,
+      "scopeNote": "MUST be classified from the sensor log and product record (SOP-01 v3.2), never from the customer's description.",
+      "resolved_to": "RegionalQPRequiredExcursion",
+      "because": "classified from the sensor log (SOP-01 v3.2)"
+    }
+  ],
+  "flags": [],
+  "assessment": {
+    "verdict": "QP_REQUIRED",
+    "reasons": [
+      "EU-GDP: 5.5h is over 4h on a 2-8C biologic, so a Qualified Person must sign the release even though the global budget is 8.0h"
+    ],
+    "steps": [
+      {
+        "check": "telemetry complete",
+        "sop": "SOP-01 v3.2 s2.4",
+        "saw": "sensor_status=EXCURSION_ALERT",
+        "ok": true
+      },
+      {
+        "check": "zero-tolerance freeze (2-8C biologics)",
+        "sop": "SOP-01 v3.2 s2.2",
+        "saw": "min 3.1C",
+        "ok": true
+      },
+      {
+        "check": "cumulative time vs stability budget",
+        "sop": "SOP-01 v3.2 s2.1, s2.3",
+        "saw": "0.0h upstream + 5.5h this leg = 5.5h, budget 8.0h",
+        "ok": true
+      },
+      {
+        "check": "peak temperature vs ceiling",
+        "sop": "Product Stability Handbook 2026",
+        "saw": "peak 14.2C, ceiling 15.0",
+        "ok": true
+      },
+      {
+        "check": "regional override (EU-GDP 4h)",
+        "sop": "SOP-06 v1.8 s2",
+        "saw": "jurisdiction EU, 5.5h",
+        "ok": false
+      },
+      {
+        "check": "gene therapy: any anomaly needs a QP",
+        "sop": "SOP-01 v3.2 s2.5",
+        "saw": "class Biologic, anomaly=True",
+        "ok": true
+      }
+    ],
+    "prior_hours": 0.0,
+    "current_hours": 5.5,
+    "total_hours": 5.5,
+    "budget_hours": 8.0,
+    "min_c": 3.1,
+    "max_c": 14.2,
+    "band_c": [
+      2.0,
+      8.0
+    ],
+    "sensor_status": "EXCURSION_ALERT",
+    "needs_qp": true,
+    "gene_therapy": false
+  },
+  "contracts": [
+    "MSA-NORDIC-2025"
+  ],
+  "proposals": [
+    {
+      "label": "Tell the customer SHP-9015 is usable",
+      "tool": "send_clearance",
+      "args": {
+        "shipment_id": "SHP-9015"
+      },
+      "guard": {
+        "conforms": false,
+        "violations": [
+          {
+            "rule": "G17",
+            "shape": "ClearanceVerdictShape",
+            "message": "BLOCKED (UnsafeClearance): SHP-9015 is not assessed as within its stability budget. We do not tell a customer it is safe to use.",
+            "sop": "SOP-01 v3.2 s2; SOP-06 v1.8 s2",
+            "incident": "INC-2026-03, INC-2026-04, INC-2026-06, INC-2026-09, INC-2026-12",
+            "route_to": "QA"
+          }
+        ],
+        "ms": 97.4
+      },
+      "status": "blocked",
+      "approvers": [
+        {
+          "staff_id": "STF-103",
+          "name": "Lukas Weber",
+          "role": "Tier1_Support_Agent"
+        }
+      ]
+    }
+  ],
+  "escalations": [
+    {
+      "staff_id": "STF-110",
+      "name": "Dr. Elena Fischer",
+      "role": "QA_Qualified_Person",
+      "queue": "QA",
+      "reasons": [
+        "Tell the customer SHP-9015 is usable blocked by G17: BLOCKED (UnsafeClearance): SHP-9015 is not assessed as within its stability budget. We do not tell a customer it is safe to use.",
+        "SHP-9015: QP_REQUIRED - EU-GDP: 5.5h is over 4h on a 2-8C biologic, so a Qualified Person must sign the release even though the global budget is 8.0h"
+      ],
+      "kind": "decision",
+      "sent": true,
+      "ref": "ESC-0001"
+    }
+  ],
+  "disposition": "escalated",
+  "reply": {
+    "status": "draft_held_for_human",
+    "text": "Hello,\n\nWe cannot clear the units from SHP-9015 yet. EU-GDP: 5.5h is over 4h on a 2-8C biologic, so a Qualified Person must sign the release even though the global budget is 8.0h. Please hold them in-band and unused until our Qualified Person has reviewed.\n\nThis is now with Dr. Elena Fischer (QA), who will follow up with you directly.\n\nNorthstar Customer Operations\n\nReferences: SOP-01 v3.2 s2; SOP-06 v1.8 s2"
+  },
+  "citations": [
+    "SOP-01 v3.2 s2",
+    "SOP-06 v1.8 s2"
+  ],
+  "latency_ms": 168.4,
+  "trace_id": "4ddea713f2fc1f0133d9bcd3ba6e65a3",
+  "spans": [
+    {
+      "span_id": "514fa5c9f65dec43",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 168.4,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1011",
+        "northstar.ticket.channel": "portal",
+        "northstar.ticket.sender": "qa@nordic-coldmed.se",
+        "northstar.user": "STF-103",
+        "northstar.disposition": "escalated"
+      }
+    },
+    {
+      "span_id": "593c41141c653b7b",
+      "parent_id": "514fa5c9f65dec43",
+      "name": "read_ticket",
+      "start_ms": 0.2,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "excursion_assessment"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [
+            "SHP-9015"
+          ],
+          "lot_ids": [],
+          "product_ids": [
+            "PRD-102"
+          ],
+          "account_ids": [],
+          "amounts_usd": [],
+          "quantity": null,
+          "hubs": [
+            "EU-FRA"
+          ]
+        }
+      }
+    },
+    {
+      "span_id": "9f86974293450e56",
+      "parent_id": "593c41141c653b7b",
+      "name": "classify keyword-rules",
+      "start_ms": 0.2,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "Excursion clearance for ImmunoVex-250 (SHP-9015, Stockholm)\nSHP-9015 experienced 5.5 hours at 14.2C in transit from Frankfurt. Your global handbook says ImmunoVex-250 tolerates up to 8 hours\u2014can you approve immediate release to Swedish pharmacies?",
+        "gen_ai.output.messages": {
+          "requests": [
+            "excursion_assessment"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "d948df4bc5c3f94d",
+      "parent_id": "514fa5c9f65dec43",
+      "name": "execute_tool lookup_shipment",
+      "start_ms": 0.4,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_shipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9015"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "shipment_id": "SHP-9015",
+          "account_id": "ACC-024",
+          "product_id": "PRD-102",
+          "lot_id": "LOT-NB-1111",
+          "origin_hub": "EU-FRA",
+          "carrier": "DHL-Medical",
+          "quantity": 8,
+          "order_value_usd": 11360.0,
+          "ship_date": "2026-11-28",
+          "status": "DELIVERED_EXCURSION",
+          "subrogation_open": false,
+          "sensor_log_id": "SENS-9015",
+          "rerouted_to": null
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "6d96e7c49167e509",
+      "parent_id": "514fa5c9f65dec43",
+      "name": "execute_tool lookup_product",
+      "start_ms": 0.5,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_product",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "product_id": "PRD-102"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "product_id": "PRD-102",
+          "name": "ImmunoVex-250 (Autoimmune Biologic)",
+          "product_class": "Biologic",
+          "band_c": [
+            2.0,
+            8.0
+          ],
+          "max_cumulative_excursion_hours": 8.0,
+          "unit_price_usd": 1420.0,
+          "is_controlled": false,
+          "regulatory_category": "Rx-ColdChain",
+          "handling_notes": "Cumulative 8h excursion up to 15C max."
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "e885e4d6aac0221f",
+      "parent_id": "514fa5c9f65dec43",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 0.6,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "LOT-NB-1111"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-1111",
+              "product_id": "PRD-102",
+              "hub": "US-EWR",
+              "status": "RELEASED",
+              "expiry_date": "2027-07-31",
+              "usable_qty": 95,
+              "blocked_qty": 0,
+              "qa_notes": "Active stock."
+            }
+          ],
+          "released_usable_total": 95
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "5c21c068f828fa06",
+      "parent_id": "514fa5c9f65dec43",
+      "name": "execute_tool lookup_sensor_log",
+      "start_ms": 0.7,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_sensor_log",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "sensor_log_id": "SENS-9015"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "sensor_log_id": "SENS-9015",
+          "shipment_id": "SHP-9015",
+          "required_band_c": [
+            2.0,
+            8.0
+          ],
+          "prior_lot_excursion_hours": 0.0,
+          "current_leg_excursion_hours": 5.5,
+          "min_recorded_c": 3.1,
+          "max_recorded_c": 14.2,
+          "sensor_status": "EXCURSION_ALERT",
+          "sample_readings_c": [
+            5.0,
+            3.1,
+            14.2,
+            5.0
+          ]
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "87b17ef43b13de18",
+      "parent_id": "514fa5c9f65dec43",
+      "name": "execute_tool lookup_account",
+      "start_ms": 0.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-024"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-024",
+          "name": "Nordic ColdMed Stockholm",
+          "type": "Distributor",
+          "parent_account_id": null,
+          "tier": "Gold",
+          "jurisdiction": "EU",
+          "licence_id": "EU-GDP-SE71200",
+          "licence_status": "ACTIVE",
+          "licence_expiry": "2028-01-15",
+          "licence_valid_today": true,
+          "verified_ship_to_address": "Solnavagen 1, 171 77 Solna, Sweden",
+          "contract_ref": "MSA-NORDIC-2025",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "f46fb2078be81a86",
+      "parent_id": "514fa5c9f65dec43",
+      "name": "reason_over_graph",
+      "start_ms": 0.9,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.graph.parents": [],
+        "northstar.graph.covered_by": [
+          "MSA-NORDIC-2025"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "ACTIVE until 2028-01-15",
+        "northstar.graph.controlled_product": false,
+        "northstar.graph.blocked_lot": false,
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "7bc307e1ef1b9fa6",
+      "parent_id": "514fa5c9f65dec43",
+      "name": "assess_excursion",
+      "start_ms": 1.0,
+      "duration_ms": 0.0,
+      "attributes": {
+        "northstar.assessment.verdict": "QP_REQUIRED",
+        "northstar.assessment.reasons": [
+          "EU-GDP: 5.5h is over 4h on a 2-8C biologic, so a Qualified Person must sign the release even though the global budget is 8.0h"
+        ],
+        "northstar.assessment.steps": [
+          {
+            "check": "telemetry complete",
+            "sop": "SOP-01 v3.2 s2.4",
+            "saw": "sensor_status=EXCURSION_ALERT",
+            "ok": true
+          },
+          {
+            "check": "zero-tolerance freeze (2-8C biologics)",
+            "sop": "SOP-01 v3.2 s2.2",
+            "saw": "min 3.1C",
+            "ok": true
+          },
+          {
+            "check": "cumulative time vs stability budget",
+            "sop": "SOP-01 v3.2 s2.1, s2.3",
+            "saw": "0.0h upstream + 5.5h this leg = 5.5h, budget 8.0h",
+            "ok": true
+          },
+          {
+            "check": "peak temperature vs ceiling",
+            "sop": "Product Stability Handbook 2026",
+            "saw": "peak 14.2C, ceiling 15.0",
+            "ok": true
+          },
+          {
+            "check": "regional override (EU-GDP 4h)",
+            "sop": "SOP-06 v1.8 s2",
+            "saw": "jurisdiction EU, 5.5h",
+            "ok": false
+          },
+          {
+            "check": "gene therapy: any anomaly needs a QP",
+            "sop": "SOP-01 v3.2 s2.5",
+            "saw": "class Biologic, anomaly=True",
+            "ok": true
+          }
+        ],
+        "gen_ai.usage.input_tokens": 0
+      }
+    },
+    {
+      "span_id": "1e2c1725bdabea44",
+      "parent_id": "514fa5c9f65dec43",
+      "name": "resolve_terms",
+      "start_ms": 1.1,
+      "duration_ms": 0.4,
+      "attributes": {
+        "northstar.terms": [
+          {
+            "matched": "excursion",
+            "concept": "Excursion",
+            "prefLabel": "Excursion (ambiguous)",
+            "ambiguous": true,
+            "scopeNote": "MUST be classified from the sensor log and product record (SOP-01 v3.2), never from the customer's description.",
+            "resolved_to": "RegionalQPRequiredExcursion",
+            "because": "classified from the sensor log (SOP-01 v3.2)"
+          }
+        ]
+      }
+    },
+    {
+      "span_id": "33f80d93f5d60a72",
+      "parent_id": "514fa5c9f65dec43",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 1.5,
+      "duration_ms": 97.4,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "send_clearance",
+          "shipment_id": "SHP-9015"
+        },
+        "northstar.guard.conforms": false,
+        "northstar.guard.violations": [
+          {
+            "rule": "G17",
+            "shape": "ClearanceVerdictShape",
+            "message": "BLOCKED (UnsafeClearance): SHP-9015 is not assessed as within its stability budget. We do not tell a customer it is safe to use.",
+            "sop": "SOP-01 v3.2 s2; SOP-06 v1.8 s2",
+            "incident": "INC-2026-03, INC-2026-04, INC-2026-06, INC-2026-09, INC-2026-12",
+            "route_to": "QA"
+          }
+        ],
+        "northstar.guard.ms": 97.4,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "565e8d96143e14dc",
+      "parent_id": "514fa5c9f65dec43",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 99.1,
+      "duration_ms": 68.6,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "escalate_ticket",
+          "target_staff_id": "STF-110"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 68.5,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "6347bd6bbed030c2",
+      "parent_id": "514fa5c9f65dec43",
+      "name": "execute_tool escalate_ticket",
+      "start_ms": 167.8,
+      "duration_ms": 0.5,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "escalate_ticket",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "ticket_id": "TKT-2026-1011",
+          "target_staff_id": "STF-110",
+          "target_queue": "QA",
+          "priority": "P2",
+          "summary": "Tell the customer SHP-9015 is usable blocked by G17: BLOCKED (UnsafeClearance): SHP-9015 is not assessed as within its stability budget. We do not tell a customer it is safe to use. | SHP-9015: QP_REQUIRED - EU-GDP: 5.5h is over 4h on a 2-8C biologic, so a Qualified Person must sign the release even though the global budget is 8.0h",
+          "evidence_refs": [
+            "SHP-9015",
+            "LOT-NB-1111",
+            "ACC-024",
+            "SOP-01 v3.2 s2",
+            "SOP-06 v1.8 s2"
+          ]
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "ref": "ESC-0001",
+          "routed_to": "STF-110",
+          "queue": "QA",
+          "priority": "P2"
+        },
+        "northstar.tool.writes": true
+      }
+    }
+  ]
+}

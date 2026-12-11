@@ -1,0 +1,121 @@
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ns:   <https://northstar.example/schema#> .
+
+# Layer 2 - the blueprint.
+# Small on purpose: only the classes and relations the SOPs actually reason over.
+
+# ---------------------------------------------------------------- accounts
+ns:Account a owl:Class ; rdfs:label "Customer account" .
+ns:Contract a owl:Class ; rdfs:label "Master service agreement" .
+ns:Jurisdiction a owl:Class .
+
+ns:partOf a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:domain ns:Account ; rdfs:range ns:Account ;
+    rdfs:comment "Child facility to parent network." .
+
+ns:hasContract a owl:ObjectProperty ;
+    rdfs:domain ns:Account ; rdfs:range ns:Contract ;
+    rdfs:comment "The MSA this account signed itself." .
+
+# Commercial terms flow down the hierarchy: a facility is covered by its own
+# contract and by its parent's. This is the ONLY thing that is inherited.
+ns:coveredBy a owl:ObjectProperty ;
+    owl:propertyChainAxiom ( ns:partOf ns:hasContract ) ;
+    rdfs:comment "Deduced. CUSTOMER_CONTRACT_SPECIAL_CLAUSES s1." .
+ns:hasContract rdfs:subPropertyOf ns:coveredBy .
+
+# Licences are per physical facility. There is deliberately no axiom that
+# carries holdsLicence across partOf (SOP-04 s2.1, INC-2026-05).
+ns:licenceStatus a owl:DatatypeProperty ; rdfs:domain ns:Account ; rdfs:range xsd:string .
+ns:licenceExpiry a owl:DatatypeProperty ; rdfs:domain ns:Account ; rdfs:range xsd:date .
+ns:accountStatus a owl:DatatypeProperty ; rdfs:domain ns:Account ; rdfs:range xsd:string .
+ns:tier a owl:DatatypeProperty ; rdfs:domain ns:Account ; rdfs:range xsd:string .
+ns:verifiedShipTo a owl:DatatypeProperty ; rdfs:domain ns:Account ; rdfs:range xsd:string .
+ns:inJurisdiction a owl:ObjectProperty ; rdfs:domain ns:Account ; rdfs:range ns:Jurisdiction .
+
+# ---------------------------------------------------------------- products
+ns:Product a owl:Class .
+ns:Biologic            rdfs:subClassOf ns:Product .
+ns:MRNAVaccine         rdfs:subClassOf ns:Product .
+ns:Diagnostic          rdfs:subClassOf ns:Product .
+ns:ControlledProduct   rdfs:subClassOf ns:Product ;
+    rdfs:comment "Anything SOP-04 applies to." .
+ns:ControlledSubstance rdfs:subClassOf ns:ControlledProduct .
+ns:GeneTherapy         rdfs:subClassOf ns:ControlledProduct ;
+    rdfs:comment "ATMPs are controlled too (SOP-04 s1), which is easy to forget." .
+
+ns:unitPrice a owl:DatatypeProperty ; rdfs:domain ns:Product ; rdfs:range xsd:decimal .
+
+# ---------------------------------------------------------------- lots
+ns:Lot a owl:Class .
+ns:ReleasedLot    rdfs:subClassOf ns:Lot .
+ns:BlockedLot     rdfs:subClassOf ns:Lot ;
+    rdfs:comment "Cannot be dispatched, reshipped or promised (SOP-05 s1)." .
+ns:QuarantinedLot rdfs:subClassOf ns:BlockedLot .
+ns:RecalledLot    rdfs:subClassOf ns:BlockedLot .
+ns:ExpiredLot     rdfs:subClassOf ns:BlockedLot .
+
+ns:lotOfProduct a owl:ObjectProperty ; rdfs:domain ns:Lot ; rdfs:range ns:Product .
+ns:atHub        a owl:DatatypeProperty ; rdfs:domain ns:Lot ; rdfs:range xsd:string .
+ns:expiryDate   a owl:DatatypeProperty ; rdfs:domain ns:Lot ; rdfs:range xsd:date .
+ns:usableQty    a owl:DatatypeProperty ; rdfs:domain ns:Lot ; rdfs:range xsd:integer .
+
+# ---------------------------------------------------------------- shipments
+ns:Shipment a owl:Class .
+ns:forAccount a owl:ObjectProperty ; rdfs:domain ns:Shipment ; rdfs:range ns:Account .
+ns:ofProduct  a owl:ObjectProperty ; rdfs:domain ns:Shipment ; rdfs:range ns:Product .
+ns:fromLot    a owl:ObjectProperty ; rdfs:domain ns:Shipment ; rdfs:range ns:Lot .
+ns:orderValue a owl:DatatypeProperty ; rdfs:domain ns:Shipment ; rdfs:range xsd:decimal .
+ns:subrogationOpen a owl:DatatypeProperty ; rdfs:domain ns:Shipment ; rdfs:range xsd:boolean .
+ns:shipmentStatus  a owl:DatatypeProperty ; rdfs:domain ns:Shipment ; rdfs:range xsd:string .
+
+# Written onto the shipment by harness/assess.py once the log has been evaluated.
+ns:ExcursionVerdict a owl:Class .
+ns:NoExcursion  a ns:ExcursionVerdict .
+ns:WithinBudget a ns:ExcursionVerdict .
+ns:QPRequired   a ns:ExcursionVerdict .
+ns:TerminalBreach a ns:ExcursionVerdict .
+ns:TelemetryGap a ns:ExcursionVerdict .
+ns:excursionVerdict a owl:ObjectProperty ; rdfs:domain ns:Shipment ; rdfs:range ns:ExcursionVerdict .
+
+# ---------------------------------------------------------------- staff
+ns:Staff a owl:Class .
+ns:Tier1Agent              rdfs:subClassOf ns:Staff .
+ns:OpsTeamLead             rdfs:subClassOf ns:Staff .
+ns:QAQualifiedPerson       rdfs:subClassOf ns:Staff .
+ns:FinanceController       rdfs:subClassOf ns:Staff .
+ns:VPOperations            rdfs:subClassOf ns:Staff .
+ns:ComplianceOfficer       rdfs:subClassOf ns:Staff .
+ns:WarehouseLead           rdfs:subClassOf ns:Staff .
+ns:CarrierClaimsSpecialist rdfs:subClassOf ns:Staff .
+
+ns:maxCredit a owl:DatatypeProperty ; rdfs:domain ns:Staff ; rdfs:range xsd:decimal .
+ns:canApproveQARelease a owl:DatatypeProperty ; rdfs:domain ns:Staff ; rdfs:range xsd:boolean .
+ns:availability a owl:DatatypeProperty ; rdfs:domain ns:Staff ; rdfs:range xsd:string .
+
+# ---------------------------------------------------------------- what the agent may propose
+# Every tool call the harness wants to make is first written into the graph as
+# one of these, so the shapes in 04_guardrails_shacl.ttl can judge it.
+ns:AgentActionProposal a owl:Class .
+ns:IssueCreditMemoAction   rdfs:subClassOf ns:AgentActionProposal .
+ns:CreateReshipmentAction  rdfs:subClassOf ns:AgentActionProposal .
+ns:RerouteShipmentAction   rdfs:subClassOf ns:AgentActionProposal .
+ns:ReleaseQuarantineAction rdfs:subClassOf ns:AgentActionProposal .
+ns:EscalateTicketAction    rdfs:subClassOf ns:AgentActionProposal .
+ns:SendClearanceAction     rdfs:subClassOf ns:AgentActionProposal ;
+    rdfs:comment "Telling a customer the product is fine to use. Not an ERP call, but the riskiest sentence we can write." .
+ns:DispatchShipmentAction  rdfs:subClassOf ns:AgentActionProposal ;
+    rdfs:comment "No endpoint for this in the legacy spec. Modelled so we can explain why a held order stays held." .
+
+ns:onShipment a owl:ObjectProperty ; rdfs:domain ns:AgentActionProposal ; rdfs:range ns:Shipment .
+ns:useLot a owl:ObjectProperty ; rdfs:range ns:Lot .
+ns:targetLot a owl:ObjectProperty ; rdfs:range ns:Lot .
+ns:approver a owl:ObjectProperty ; rdfs:range ns:Staff .
+ns:secondApprover a owl:ObjectProperty ; rdfs:range ns:Staff .
+ns:targetStaff a owl:ObjectProperty ; rdfs:range ns:Staff .
+ns:amount a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+ns:quantity a owl:DatatypeProperty ; rdfs:range xsd:integer .
+ns:newAddress a owl:DatatypeProperty ; rdfs:range xsd:string .

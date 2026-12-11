@@ -1,0 +1,42 @@
+{
+  "name": "search_policy",
+  "title": "Search policies in force",
+  "category": "read",
+  "description": "Search the SOP and memo library. Only documents currently in force are searched; superseded and archived files are left out and listed under 'skipped'. Quote the 'cite' with anything you use.",
+  "writes": false,
+  "version": "0.1.0",
+  "services": [],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 3
+      },
+      "jurisdiction": {
+        "type": "string",
+        "enum": [
+          "US",
+          "EU",
+          "IN"
+        ]
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "query": "who can release a quarantined lot",
+    "jurisdiction": "EU"
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "previewFirst": false
+  },
+  "policy": {
+    "timeout_s": 30,
+    "retries": 2
+  }
+}

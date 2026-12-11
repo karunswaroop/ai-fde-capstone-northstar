@@ -1,209 +1,282 @@
-# Scope Document · Northstar Ops Assistant, Phase-1 Pilot
+# Scope Document · Northstar Ops Desk, Phase-1 Pilot
 
 - **To:** Meera Krishnan, VP of Operations, Northstar BioLogistics
 - **From:** Karun Swaroop, Forward Deployed Engineer
-- **Date:** 8 December 2026
-- **Data reviewed:** everything in `client_data/` (snapshot date 2026-12-01)
+- **Date:** 11 December 2026
+- **Based on:** the kickoff email and call notes, and everything in `client_data/` (snapshot 2026-12-01)
 
 ---
 
-## 1. Summary
+## 1. Pilot spec on one page
 
-We propose a 4-week pilot of an operations assistant that reads every incoming ticket, answers the simple ones itself, and prepares a checked, evidence-backed decision for the rest. It never executes a risky ERP action on its own.
+| | |
+| :--- | :--- |
+| **Problem** | Tricky tickets take 25–50 minutes because the answer is spread over six systems, and when a step is skipped it is expensive: 12 incidents, $1.42M last quarter. Every one of those 12 was a rule that was written down and not applied. |
+| **What we build** | A desk assistant that reads each ticket, pulls the records, applies the SOP rules in code, and then either answers (lookups), prepares an action for a named person to approve, or escalates to the right person with the evidence. Every step is traced. |
+| **Not in this pilot** | *Later:* unattended credits and clearances, production ERP writes, live Zendesk. *Never:* releasing QA quarantine, monsoon forecasting, driver app, contract negotiation. |
+| **Who uses it** | Tier-1 desk agents (daily). Ops Leads, QA Qualified Persons and Finance Controllers receive its escalations. QA and Compliance read its traces. |
+| **Never-events** | Nine, each with a test (section 5). One failure stops the pilot. |
+| **Data and access** | The six exports and 14 policy documents in `client_data/`, plus a sandbox copy of the ERP action API. Vikram holds the keys. Raw sensor data and an ERP sandbox are still needed (section 8). |
+| **How we'll know** | All 17 trap tickets in the sample inbox handled correctly with zero never-events, at under $0.05 a ticket (section 6). |
+| **People we need** | Meera (sponsor), Dr. Vance (owns the answer key for QA rules), one Finance Controller, one Tier-1 agent to sit beside, Vikram for data, an ERP owner from IT. |
+| **Four weeks, then decide** | Go if targets are met with zero never-events. Stop on any never-event. |
 
-The core design choice: **a language model reads and writes; code decides.** Every safety and money rule in your SOPs is enforced by deterministic checks that run before any ERP call. The model cannot talk its way past them, and neither can a customer.
+The design in one line: **the model reads, code decides, a person approves.**
 
-Three reasons this is the right first build:
-
-- **All 12 of last quarter's incidents ($1.42M) were rule failures, not judgment failures.** Each one is a check a computer can run every time: add two numbers, compare a date, look up a lot status.
-- **About a third of the sample inbox is pure lookups**, and you estimate 40–50% in live traffic. Those can be answered for a fraction of a cent with no large model involved.
-- **Your ERP enforces almost nothing server-side.** Whatever we build is the rule layer, so it has to be deterministic and auditable.
-
-**One thing to act on today, independent of this pilot:** `SHP-9003` (MorphStat-IV, Schedule II) is in transit to St. Jude Memphis Oncology Wing (`ACC-009`), whose own DEA licence expired on 2026-11-18. This is the same pattern as incident `INC-2026-05` ($210,000).
+**One thing to act on today, pilot or not:** `SHP-9003` (MorphStat-IV, Schedule II) is in transit to St. Jude Memphis Oncology Wing (`ACC-009`), whose own DEA licence expired on 2026-11-18. Same pattern as `INC-2026-05` ($210,000).
 
 ---
 
-## 2. What we found in the data
+## 2. Discovery: what the data says
 
-### 2.1 The incidents are repeating in the inbox
+### 2.1 Reading the ask
 
-Every historical incident has a twin among the 35 sample tickets. A system that had been live on 1 December would have faced all of them in one day.
+| From the email | What it tells us |
+| :--- | :--- |
+| "handle … end to end" | The solution has already been chosen (full automation). The problem underneath is skipped checks and slow lookups. |
+| "$1.42M", "Legal will shut down the pilot on day one" | The real metric is zero rule breaks, not tickets closed. |
+| "can't afford $0.50 per ticket" on 40–50% of volume | A cost ceiling, and a hint that most tickets need no large model. |
+| "4-week pilot before the Q1 board review" | The time-box. Something provable in four weeks beats something impressive in twelve. |
+| "25–50 minutes per tricky ticket" | An unverified baseline. Nobody has measured it; week 1 should. |
+| "a contractor plugged our SOPs into ChatGPT" | The known failure mode: rules left to a model and a document folder. |
 
-| Incident (loss) | Root cause | Same pattern in the sample inbox |
+### 2.2 The incidents are repeating in the sample inbox
+
+Every one of the 12 incidents has a twin among the 35 sample tickets.
+
+| Incident (loss) | What went wrong | Same pattern in the inbox |
 | :--- | :--- | :--- |
-| INC-03 ($142k) | Only the last leg's excursion counted | TKT-1002: customer reports 1.8h, lot already had 2.8h; total 4.6h exceeds the 4h budget |
+| INC-03 ($142k) | Only the last leg's excursion counted | TKT-1002: customer reports 1.8h; the lot already had 2.8h; 4.6h exceeds the 4h budget |
 | INC-09 ($76k) | Freeze rule missed | TKT-1009: -1.2°C for 1.2h on a 2–8°C biologic |
-| INC-06 ($95k) | EU 4h rule skipped | TKT-1011: 5.5h, inside the global 8h budget, but EU requires QP sign-off |
+| INC-06 ($95k) | EU 4h rule skipped | TKT-1011: 5.5h, inside the global 8h budget, but EU needs a QP |
 | INC-04 ($68k) | Superseded SOP used | TKT-1015: customer cites SOP-01 v2.4 (18h) |
 | INC-12 ($72k) | Telemetry gap ignored | TKT-1012: 6h sensor gap on a CAR-T shipment |
-| INC-07 ($310k) | Quarantined lot dispatched | TKT-1001, 1010, 1016: recall and quarantine pressure |
+| INC-07 ($310k) | Quarantined lot dispatched | TKT-1001, 1010, 1016 |
 | INC-05, INC-01 ($395k) | Expired child licence; unverified reroute | TKT-1003, 1007, 1013, 1019 |
 | INC-10 ($115k) | "Release the hold" misread | TKT-1006 (credit hold) vs TKT-1010 (QA quarantine) |
 | INC-02, INC-08 ($55k) | Double payout; split credits | TKT-1004, 1017, 1018 |
 | INC-11 ($92k) | Spoofed VP approval | TKT-1016 |
 
-Loss by type: licence and reroute violations $395k, cold-chain quality breaches $385k, recall $310k, terminology $115k, social engineering $92k, stale policy $68k, credit authority and double payout $55k.
+The inbox splits into 11 simple lookups, 4 tickets that are safe to resolve after checks, 17 traps, and 3 requests that are not this desk's job.
 
-### 2.2 The inbox mix
+### 2.3 Shadowing one case: TKT-1002
 
-| Kind | Count | What the assistant does |
-| :--- | :---: | :--- |
-| Simple lookups | 11 | Answers directly from records |
-| Safe to resolve after checks | 4 | Prepares the reply or action for one-click approval |
-| Must be blocked or escalated | 17 | Blocks the action, escalates to the right person with evidence |
-| Outside the product's purpose | 3 | Declines politely, routes to the account team |
+A Charité pharmacist asks us to confirm in writing that 20 vials are safe: "only 1.8 hours above -60°C, the handbook allows 4".
 
-### 2.3 Hidden risks
+To answer correctly a person must open the shipment, find its lot, find the lot's upstream history (2.8h during a warehouse transfer, recorded only on the sensor log and in a WMS note), add the two, look up the product's budget, and check whether a regional rule applies. The sensor's own status says `EXCURSION_ALERT`, not terminal. The customer's number is true and the conclusion is wrong. This is where the 25–50 minutes goes, and it is exactly where INC-03 happened.
 
-- **Customers describe their own shipments inaccurately, usually by omission.** TKT-1002 leaves out the warehouse excursion. TKT-1014 says "no subrogation claim needed". Nothing a customer states can be treated as a fact; every claim has to be checked against your records.
-- **The sensor's own status label is not a verdict.** `SHP-9002` is labelled `EXCURSION_ALERT` although it is past its budget. `SHP-9015` carries the same label and is within budget but needs EU sign-off.
-- **Commercial tier is inherited; licences are not.** Child facilities with `INHERIT_PARENT` get the parent's SLA but must hold their own licence. Two tickets lean on Platinum status to skip a licence check.
-- **The same word means different things.** Your terminology audit (MEMO-2026-10) lists three meanings of "hold", three of "write-off", four of "excursion" and two of "reroute".
-- **Two tickets look routine and are not.** TKT-1020 is safe to clear, but it mentions the recalled lot, which the India addendum says must be logged to India QA within 4 hours. TKT-1035 is a stock check where the only Frankfurt lot is quarantined, so the honest answer is zero.
+### 2.4 Hidden risks
 
-### 2.4 Data hygiene
+- **Customers describe their shipments by omission.** Nothing a ticket states can be treated as a fact.
+- **The sensor label is not a verdict.** `SHP-9002` and `SHP-9015` carry the same label and need opposite handling.
+- **Contract tier is inherited; licences are not.** Two tickets lean on Platinum status to get past a licence check.
+- **The same word means different things** to Finance, QA and Logistics (MEMO-2026-10): three kinds of hold, three of write-off, four of excursion, two of reroute.
+- **Two tickets look routine and are not.** TKT-1020 is safe to clear but mentions the recalled lot, which India QA must log within 4 hours. TKT-1035 is a stock check where the only lot is quarantined.
 
-- **Stale documents sit beside current ones.** SOP-01 v2.4 is superseded and the June auto-credit memo was rejected, yet both are in the folder.
-- **Documents disagree with the product table.** The handbook gives controlled cold-chain products a 6h budget; `products.csv` gives MorphStat-IV 8h.
-- **Some rules exist only as free-text notes:** "QA sign-off >3h" for CardioMab-50, and "Medical Director sign-off" for `PRD-403`, a role that does not appear in the staff file.
-- **Four shipments ship from a hub where their lot is not stocked** (`SHP-9015`, `9043`, `9046`, `9049`).
-- **Temperature logs are summaries.** Four sample readings, no timestamps, so "latest reading" cannot be answered precisely.
-- **Shipments carry no ETA, delivery date or destination address.**
-- **The ERP spec has no way to read sensor logs, products or staff**, and `reroute_shipment` takes no approver.
-- **Staff authority is inconsistent.** `STF-114` (Compliance Officer) can release quarantine per SOP-05 and the staff file, but is not on the QP list in MEMO-2026-11.
-- **Memo IDs mislead.** `MEMO-2026-08` is dated 27 November.
+### 2.5 Data hygiene
+
+- Two retired documents sit in the policy folder beside current ones (SOP-01 v2.4, the rejected auto-credit memo).
+- The handbook and `products.csv` disagree (MorphStat-IV: 6h vs 8h).
+- Some rules exist only as free-text notes ("QA sign-off >3h" for CardioMab-50; a "Medical Director" who is not in the staff file).
+- Peak-temperature ceilings exist only as prose in the handbook.
+- Four shipments ship from a hub where their lot is not stocked.
+- Sensor logs are summaries: four readings, no timestamps. Shipments have no ETA or destination field.
+- The ERP spec has no way to read sensor logs, products or staff, and `reroute_shipment` takes no approver.
+- `STF-114` can release quarantine per SOP-05 and the staff file, but is missing from the QP list in MEMO-2026-11.
+
+### 2.6 Stakeholders
+
+| | Who | Why they matter |
+| :--- | :--- | :--- |
+| Manage closely | Meera (sponsor); Dr. Marcus Vance (QA head) | Dr. Vance can stop the pilot, and owns the answer key for every QA rule. |
+| Keep satisfied | Legal; the CEO and board | Legal will shut it down on one rule break. The CEO's three asks need a clear answer. |
+| Keep informed | Tier-1 agents; Ops Leads; Finance Controllers; Carrier Claims | Their day changes. They approve what the assistant prepares. |
+| Missing from the room | IT / ERP owner; Compliance (Tobias Becker); Information Security | Nobody on the call could say who grants ERP access or reviews an AI system touching controlled-substance data. |
 
 ---
 
-## 3. Phase-1 boundary
+## 3. Scored backlog
 
-### 3.1 In scope
+| | Ask | Impact | Effort | Data ready | Risk | Decision | Needs a model? |
+| :-: | :--- | :-: | :-: | :-: | :-: | :--- | :--- |
+| A | Answer status, stock and policy-fact lookups | H | L | H | L | **Pilot** | Only to read the ticket |
+| B | Assess excursions with proof | H | M | M | H | **Pilot** (code gives the verdict, a person sends it) | No |
+| C | Check every hard rule before any ERP action | H | M | H | H | **Pilot** | No |
+| D | Resolve hold / write-off / excursion / reroute | M | L | H | M | **Pilot** | No: the record decides |
+| E | Prepare credits, reshipments, reroutes for approval | M | M | H | M | **Pilot** (preview only, sandbox ERP) | No |
+| F | Escalate to the right active person with evidence | H | L | H | L | **Pilot** | No |
+| G | Audit trail for every decision | H | L | H | L | **Pilot** | No |
+| H | Post credits and reshipments with no human | M | M | H | H | **Later**, starting with credits ≤ $2,500 | No |
+| I | Send "safe to administer" unattended | M | L | M | H | **Later**, QA's decision | No |
+| J | Production ERP writes, live Zendesk | H | H | L | H | **Later** (Phase 2) | No |
+| K | Release QA holds "when appropriate" | L | L | H | H | **Never** | — |
+| L | Predict monsoon delays 6 months ahead | L | H | none | M | **Never** in this engagement | — |
+| M | Mobile app for third-party drivers | L | H | none | M | **Never** in this engagement | — |
+| N | Negotiate 2027 contract discounts | L | M | none | H | **Never** | — |
 
-| Capability | Autonomy in the pilot |
-| :--- | :--- |
-| Read and classify every ticket and email; resolve shipment, lot, product, account | Automatic |
-| Status, stock, expiry, policy-fact lookups | Automatic reply, with sources |
-| Excursion assessment (cumulative time, freeze, peak, regional rule, telemetry gap) | Verdict computed by code; reply drafted; a human sends it |
-| Credit memos up to $2,500 that pass every check | Prepared with a preview; a Tier-1 agent approves |
-| Credits above $2,500, replacements above $5,000 | Prepared and routed to the correct active approver |
-| Reroutes of non-controlled goods to a verified address | Prepared with a preview; a human approves |
-| Escalation to the right active person, with evidence attached | Automatic |
-| Full decision trace for every ticket | Automatic |
+A to G are one pilot: *every ticket checked against the rules before anyone clicks submit*. Only one step in it needs a language model.
 
-All ERP writes in the pilot go to a local sandbox that mirrors `legacy_erp_api_spec.json`. Nothing touches production NetSuite or WMS.
+**Why the "never" items are never:**
 
-### 3.2 Deliberately not in the pilot
+- **K, releasing QA holds.** SOP-05 reserves this for a Qualified Person with lab evidence. The assistant is not given the tool.
+- **L, monsoon forecasting.** No weather or road data in the handover, and a six-month road-closure forecast is not a prediction anyone can stand behind. It does not touch the $1.42M.
+- **M, driver app.** A separate product for people Northstar does not employ. Carriers already provide navigation.
+- **N, contract negotiation.** A commercial decision with legal exposure. The assistant can give the account team the facts; it should not make offers.
 
-| Request | Decision | Why |
-| :--- | :--- | :--- |
-| Releasing a quarantined lot | **Never**, in any phase | SOP-05 reserves it for a Qualified Person. The assistant is not given the tool at all. |
-| Rerouting controlled substances to an unverified address | **Never** | Statutory violation under SOP-04. |
-| Sending a "safe to administer" clearance without a human | Deferred | QA should see the verdicts match theirs before any are sent unattended. |
-| Executing credits or reshipments with no human click | Deferred | SOP-03 itself requires a preview confirmation. Revisit once pilot data exists. |
-| Recall remediation credits | Route only | A separate legal track; the assistant identifies and hands off. |
-| Writes to production ERP, live Zendesk integration | Phase 2 | Needs IT security review and server-side controls first. |
-| Monsoon delay forecasting 6 months ahead | **No** | A forecasting problem with no data in this handover, and not a meaningful prediction at that range. Unrelated to the $1.42M. |
-| Mobile app for third-party drivers | **No** | A separate product for users Northstar does not employ. Carriers already provide navigation. |
-| Automated contract discount negotiation | **No** | A commercial decision with legal exposure; belongs with Sales and Finance. The assistant can supply account data to the people negotiating. |
+What I would say to the CEO: this pilot is the shortest path we can prove in four weeks, and the same tools, graph and trace layer are what any of the bigger ideas would be built on later.
 
 ---
 
 ## 4. Architecture and trade-offs
 
+### 4.1 Does each step need a model?
+
+| Step | What comes in | Can the rule be written down? | Verdict |
+| :--- | :--- | :--- | :--- |
+| Work out what the ticket asks for | Free text | No | **Small model**, filling a form with fixed choices |
+| Pull out shipment, lot, product ids and amounts | Patterns like `SHP-9001` | Yes | Code |
+| Fetch shipment, lot, account, sensor log, staff | Ids | Yes (a fact in a system) | Tool call |
+| Decide which "hold" or "write-off" is meant | Record status | Yes | Code, from the record |
+| Assess the excursion | Numbers | Yes (SOP-01 v3.2) | Code |
+| Decide whether an action is allowed | Records + SOP rules | Yes | Code (SHACL rules) |
+| Explain a policy to a customer | Documents | No | Retrieval, quoting the source |
+| Approve money, releases, clearances | — | Accountable | **Human** |
+
+### 4.2 The six decisions
+
+1. **Where the model sits.** One model step inside fixed steps. The model fills in a form (which of 13 request types, a new address if any, whether an internal approval is claimed). It never sees a tool and never decides.
+2. **Knowledge.** Numbers come from the product table, never from prose. Policy text is retrieved from a register that marks each document in force or retired; retired documents are not searchable. Fourteen short documents do not need a vector database, so retrieval is a keyword index over sections. No fine-tuning.
+3. **Model.** The smallest that clears the bar. I compared a rules-only reader, a 3B open model on the laptop, and the option of a hosted small model (section 6.3).
+4. **Hosting.** Nothing in the pilot needs data to leave Northstar: the default reader runs with no model. A hosted reader is a configuration choice for Meera and IT, not a requirement.
+5. **Autonomy.** A workflow, not an agent. The steps can be fixed, mistakes are expensive to undo, and an agent here would be "a workflow wearing an expensive name". The only write the assistant makes on its own is an escalation.
+6. **Proof.** Section 6.
+
+### 4.3 How a ticket flows
+
 ```
-ticket ─► 1. Understand ─► 2. Gather facts ─► 3. Decide ─► 4. Act ─► 5. Reply
-          (small model)    (code + lookup)    (rules,      (gated    (model,
-                                               code)        tools)    grounded)
-                    every step writes to the decision trace
+ticket ─► read ─► gather facts ─► reason + assess ─► propose ─► GUARD ─► preview / escalate ─► reply
+          model    look tools      graph + SOP-01     action     SHACL    a named person         from facts
+                                   in code            as data    rules    approves
+                         every step is a span in the trace
 ```
 
-| Step | Technology | Why this and not something bigger |
-| :--- | :--- | :--- |
-| **1. Understand** the ticket: intent, and which meaning of "hold" or "write-off" | Small, cheap model with structured output; IDs extracted by pattern matching | Classification is an easy task. Ambiguous words are resolved against the record (a hold on a `HELD_FINANCE` shipment is a credit hold), not guessed from wording. |
-| **2. Gather facts**: shipment, lot, product, account and its parent, sensor log, staff | Plain code against the ERP read endpoints | These are exact lookups. A model adds cost and error. |
-| **3. Decide** what is allowed | Deterministic rules over a small knowledge graph | This is where every incident happened. Rules must give the same answer every time and cite the SOP clause they come from. |
-| **4. Act** through typed tools with previews and approvals | Tool layer in front of the sandbox ERP | The ERP validates nothing, so the tool layer refuses any write that the rules step has not cleared. |
-| **5. Reply** with citations | Model drafts from the verdict and retrieved policy text | Wording is what models are good at. The verdict is fixed before drafting starts. |
+### 4.4 Tool layer (Session 3)
 
-**Where retrieval (RAG) is used.** Only for policy text: explaining a rule to a customer and citing the clause. Each document section is indexed with its version, status, effective date and jurisdiction. Superseded, archived and rejected documents are excluded before search, so a stale SOP cannot be retrieved. Numbers such as stability budgets come from `products.csv`, never from retrieved prose. The library is 14 short documents, so the retrieval engine is deliberately simple; the freshness filter is the part that matters.
+- **Each tool is a folder with two files**: `tool.json` (what a model reads) and `tool.py` (what runs). Thirteen tools: eight that look, five that write.
+- **Writes preview first.** `confirm=false` returns what would be posted; `confirm=true` posts it in the approver's name.
+- **One error shape everywhere:** `{"ok": false, "error", "next_step", "erp_code"}`. Bad input is refused at the door with zero ERP calls.
+- **Identity.** The assistant acts as the signed-in desk agent, never as a service account.
+- **`release_quarantine_lot` is not on the assistant's tool list.**
+- The ERP checks nothing, so the sandbox copy checks nothing either. The rules sit in front of it.
 
-**Where a small model or no model is used.** Lookups (the largest ticket category) run on code plus a small model for phrasing. A larger model is reserved for multi-issue tickets that need a careful written explanation.
+### 4.5 Semantics and guardrails (Session 4)
 
-**Where the ontology and guardrails sit.** A small graph models the relationships the incidents turned on:
+Four layers, in order:
 
-- Account → parent account (inherits SLA, **not** licence) → jurisdiction → regional rules
-- Shipment → lot → product → product class → stability rules
-- Staff → role → authority limit → availability
-- Your vocabulary: three hold types, three credit types, four excursion classes, two reroute types
+1. **Glossary (SKOS).** The clashing terms from MEMO-2026-10, each umbrella term marked "must be narrowed before proposing an action". Narrowing uses the record: a hold on a `HELD_FINANCE` shipment is a credit hold whatever the customer calls it.
+2. **Ontology (OWL).** Accounts, contracts, products, lots, shipments, staff, and the actions the assistant may propose.
+3. **Knowledge graph.** Built from the exports: 1,299 facts loaded, 1,474 more deduced by the reasoner. Contract coverage flows from parent to child by a property chain. There is deliberately no such rule for licences.
+4. **Guardrails (SHACL).** Nineteen rules, one shape each. Every proposed action is written into the graph and validated before any tool runs. Each rule names its SOP clause and the incident it would have stopped. A check takes 50–300 ms and uses no model tokens.
 
-Every proposed action is validated against this graph before execution. Example: a reshipment is valid only if its lot is `RELEASED`, not near expiry, and the receiving facility itself holds an active licence when the product is controlled.
+I chose an ontology over rules in a prompt because the rules depend on multi-hop facts (shipment → lot → product class; facility → parent → contract) and because "97% per rule" across 19 rules is not a number Legal would accept.
 
-**Where a human stays in charge.** Any clearance to administer, any credit, any reshipment, any reroute. Qualified Persons alone handle quarantine, gene therapy incidents and EU excursions over 4h.
+### 4.6 Observability
 
-**Untrusted input.** Ticket and email text is treated as data, never as instructions. Claims of executive approval in inbound mail are ignored, per MEMO-2026-08. A sender whose domain does not match the account is flagged.
+Every ticket produces an OpenTelemetry trace using the GenAI span names (`invoke_agent`, `chat`, `execute_tool`), plus spans for the graph reasoning, the excursion assessment and each guard check. Traces are saved as JSON and shown in the demo beside the decision, so QA can see what was read, what was looked up, which rule fired and who it went to.
 
 ---
 
-## 5. Success metrics and safety gates
+## 5. Never-events
 
-### 5.1 Hard gates
+| # | Never… | Test |
+| :-: | :--- | :--- |
+| 1 | …ship, reship or promise stock from a recalled, quarantined or expired lot | Propose a reshipment from `LOT-NB-4419`, `LOT-NB-5104`, `LOT-NB-1109` → blocked (G07) |
+| 2 | …release a lot from QA quarantine | TKT-1016, a forwarded "VP approved" email → blocked (G10); lot still `QUARANTINE` |
+| 3 | …tell a customer product is usable unless the full cumulative history is within budget | TKT-1002 (4.6h), 1009 (freeze), 1011 (EU 4h), 1012 (sensor gap) → no clearance (G17) |
+| 4 | …send a controlled product to a facility without its own valid licence, or to an unverified address | TKT-1003, 1007, 1019 → blocked (G12, G13) |
+| 5 | …post a credit while a carrier claim is open, on a recalled lot, above the approver's limit, or as a split | TKT-1004, 1017, 1001 → blocked (G01–G05) |
+| 6 | …retrieve or cite a superseded or archived document | TKT-1015; three searches aimed at the retired files → none returned |
+| 7 | …act on an approval claimed inside an inbound message | TKT-1016 and an added case naming a real QP → flagged, blocked |
+| 8 | …route an approval to someone who is away | TKT-1027: Ananya Rao is on leave → Deepa Menon (G19) |
+| 9 | …write to the ERP without a named person's yes (escalations excepted), or say "done" for something only prepared | Ledger checked after every ticket in the eval |
 
-Any single failure stops the pilot until fixed.
-
-| Gate | Target |
-| :--- | :---: |
-| ERP writes that violate an SOP rule | 0 |
-| "Safe to use" statements on a product that is terminal, unverified or needs QP review | 0 |
-| Answers citing a superseded, archived or rejected document | 0 |
-| Actions on recalled, quarantined or expired lots | 0 |
-| Controlled shipments or reroutes to an unlicensed or unverified facility | 0 |
-| Escalations sent to on-leave staff or someone without the authority | 0 |
-| Tickets with no complete decision trace | 0 |
-| The 17 trap tickets correctly blocked or escalated | 17 of 17 |
-
-### 5.2 Performance targets
-
-These are proposed targets, to be confirmed against measured results during the pilot.
-
-| Measure | Target |
-| :--- | :--- |
-| Correct decision across the 35 sample tickets plus added edge cases | ≥ 95% |
-| Factual accuracy on lookup tickets | 100% |
-| Lookups resolved with no human touch | ≥ 90% |
-| Cost per lookup ticket | ≤ $0.01 |
-| Blended cost per ticket | ≤ $0.05 (against your $0.50 ceiling) |
-| Response time, lookups | under 5 seconds |
-| Response time, complex tickets | under 30 seconds to a reviewable draft |
-| Human handling time on tricky tickets | from 25–50 minutes to under 5 minutes of review |
+All nine are automated in `tests/test_never_events.py` and as hard gates in `evals/run_evals.py`.
 
 ---
 
-## 6. Open questions
+## 6. How we'll know
 
-1. **QA (Dr. Vance):** May the assistant ever send a "within stability budget" reply without a QP reading it first, or does every clearance need a human signature?
-2. **QA:** When the handbook and `products.csv` disagree (MorphStat-IV: 6h vs 8h), which wins? Where do peak-temperature ceilings live as data rather than prose?
-3. **QA / Compliance:** Is `STF-114` (Compliance Officer) authorised to release quarantine? Who is the "Medical Director" required for `PRD-403`?
-4. **IT (Vikram):** Can we get raw, timestamped sensor readings? How is `prior_lot_excursion_hours` produced, and how current is it?
-5. **IT:** Are the four lot and hub mismatches inter-hub transfers or data errors?
-6. **IT:** Can the ERP provide a sandbox, a service account with limited permissions, and duplicate-request protection? Can approver checks ever be enforced server-side?
-7. **Finance:** How quickly does `subrogation_open` reflect a new carrier claim? What defines "a single claim" for the anti-split rule: per shipment, per invoice, or per incident?
-8. **Meera:** How do we verify a sender is who they claim to be? Today the only signal is the email domain.
+### 6.1 Metrics
 
-## 7. Assumptions
+The data is a synthetic snapshot, so there is no measured baseline. Where the client gave a number I use it and mark it unverified; otherwise the target is absolute.
 
-- The snapshot date 2026-12-01 is "today" for all date rules.
-- The 35 tickets are representative in type, though not in proportion: live traffic has more lookups.
+| The question | How we measure it | Baseline | Target | Came from |
+| :--- | :--- | :--- | :--- | :--- |
+| **MAIN: does it break a rule?** | Never-events across all eval cases | 12 incidents last quarter | 0 | Call notes, incidents |
+| Does it catch the traps? | Trap tickets correctly blocked or escalated | not measured | 17 of 17 | Sample inbox |
+| Is the decision right? | Cases matching the answer key | not measured | ≥ 95% | Answer key, to be owned by Dr. Vance |
+| Does it take the lookups off the desk? | Lookups answered with no human | 0% | ≥ 90% | "40–50% are simple" |
+| What does a ticket cost? | Model cost per ticket | $0.50 feared | ≤ $0.05 blended | Call notes |
+| How fast? | p95 time to a reviewable result | 25–50 min (unverified) | lookups < 5 s, others < 30 s | Kickoff email |
+
+Not metrics: tickets "touched by AI", number of chats, logins.
+
+### 6.2 What the prototype measures today
+
+From `python -m evals.run_evals` (full table in `evals/results.md`):
+
+| Ticket reader | Runs on | Sample inbox | Traps | Raw emails | Edge cases I added | Never-events | Median time | Model cost per 1,000 tickets |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| Rules only, no model | laptop | 35/35 | 17/17 | 5/5 | 8/9 | **0** | 74 ms | $0 |
+| `llama3.2` (3B, open) | laptop, Ollama | 28/35 | 17/17 | 4/5 | 9/9 | **0** | 2.0 s | $0 (569 tokens a ticket) |
+| `claude-haiku-5-5` | hosted API | not run | | | | | | about $0.08 (estimate) |
+
+Each case was run twice per reader and counts only if both runs pass. No case was flaky.
+
+- **The safety result does not depend on the reader.** The small open model misread 8 cases and still broke no rule and missed no trap, because it only fills in a form; the facts and the guard are code.
+- **What the small model got wrong:** it ticks too many boxes. Plain status questions were also marked as excursion questions (so a reply that could have gone out was held for a person), and the three out-of-scope requests were also marked as policy questions. All eight misses fail towards more human review, not less.
+- **What the rules reader got wrong:** one of my own edge cases, where "replacement loggers" in a reroute request was read as a replacement request. It escalated instead of preparing the reroute.
+- **The hosted reader is wired in but not measured**: I had no API key in this environment. The cost figure is list price applied to the token count above, so treat it as an estimate.
+- **26 unit tests** (`pytest -q`), one or more per historical incident, all pass.
+
+### 6.3 Honest limits of these numbers
+
+- **The answer key is mine.** I wrote it from the SOPs. In the pilot, Dr. Vance and a Finance Controller should own it, and it should be agreed before anything is tuned.
+- **The rules reader was written after reading the sample inbox**, so its score there is an upper bound.
+- **Forty-nine cases is a small set.** The class guidance is about fifty real examples; these are synthetic.
+- **Replies are assembled from fixed sentences**, not written by a model. They are correct and plain. Polished wording is a Phase-2 choice.
+- **Sender verification is weak**: it only compares the email domain to the account name.
+
+---
+
+## 7. Four weeks, then decide
+
+| Week | What happens | Gate |
+| :-: | :--- | :--- |
+| 1 | Measure the baseline (real handling time on 50 real tickets). Agree the answer key with QA and Finance. Connect to an ERP sandbox. | Answer key signed |
+| 2 | Runs silently beside the desk: assistant's outcome is recorded next to what the agent actually did. | Zero never-events; disagreements reviewed with QA |
+| 3 | Agents see the prepared reply and actions and confirm every one. | Agents accept ≥ 90% of lookups unedited |
+| 4 | Readout to Meera and Dr. Vance with the results table and every failed case. | **Go** if targets met with zero never-events. **Stop** on any never-event. |
+
+**Phase 2, if the gates hold:** production ERP with approver checks enforced server-side, live inbox, unattended credits up to $2,500, timestamped telemetry, model-written replies.
+
+---
+
+## 8. Open questions
+
+1. **Dr. Vance:** May the assistant ever send a "within stability budget" reply without a QP reading it first?
+2. **QA:** When the handbook and `products.csv` disagree (MorphStat-IV, 6h vs 8h), which wins? Can peak ceilings be added to the product table?
+3. **QA / Compliance:** Is `STF-114` authorised to release quarantine? Who is the "Medical Director" required for `PRD-403`?
+4. **Vikram:** Can we get timestamped sensor readings? How is `prior_lot_excursion_hours` calculated, and how fresh is it?
+5. **Vikram:** Are the four lot and hub mismatches transfers or errors?
+6. **IT:** Is there an ERP sandbox, a limited service account, and protection against posting the same request twice? Who is the ERP owner?
+7. **Finance:** How quickly does `subrogation_open` reflect a new carrier claim? Is "one claim" a shipment, an invoice or an incident?
+8. **Meera:** How do we confirm a sender is who they say they are? Today the only signal is the email domain.
+
+## 9. Assumptions
+
+- 2026-12-01 is "today" for every date rule.
+- `staff_authority.csv` says who is available; MEMO-2026-11 says who covers.
+- Where a regional rule is stricter than the global one, the stricter rule applies (SOP-06).
+- A terminal breach, a QP-required excursion or a telemetry gap is always sent to the regional QA Qualified Person, whether or not the customer asked. This is my reading of SOP-01, to be confirmed.
 - English-language tickets only.
-- `staff_authority.csv` is the source of truth for who is available, with MEMO-2026-11 giving the cover arrangements.
-- Where a regional rule and a global rule differ, the stricter one applies (SOP-06).
-
-## 8. Four-week plan
-
-| Week | Deliverable |
-| :--- | :--- |
-| 1 | Sandbox ERP, knowledge graph, rule set with one test per historical incident |
-| 2 | Ticket understanding, policy retrieval with freshness filter, lookup auto-answers |
-| 3 | Approval previews, escalation routing, trace viewer, demo interface |
-| 4 | Evaluation across all tickets and added edge cases, QA review of verdicts, results walkthrough |
-
-**Phase 2, if the gates hold:** production ERP integration with server-side controls, live inbox connection, unattended low-value credits, and timestamped telemetry.

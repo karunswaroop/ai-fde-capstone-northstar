@@ -1,0 +1,560 @@
+{
+  "ticket_id": "TKT-2026-1014",
+  "subject": "Crushed reagent box on SHP-9014 ($1,650) \u2014 request credit memo",
+  "sender": "labmanager@midwestlabs.com",
+  "account_id": "ACC-007",
+  "shipment_id": "SHP-9014",
+  "signed_in_as": "STF-102",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.1
+  },
+  "form": {
+    "requests": [
+      "credit_request"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [
+      "SHP-9014"
+    ],
+    "lot_ids": [],
+    "product_ids": [
+      "PRD-502"
+    ],
+    "account_ids": [],
+    "amounts_usd": [
+      1650.0,
+      1650.0,
+      1650.0
+    ],
+    "quantity": 10,
+    "hubs": []
+  },
+  "terms": [
+    {
+      "matched": "credit memo",
+      "concept": "WriteOff",
+      "prefLabel": "Write-off / credit (ambiguous)",
+      "ambiguous": true,
+      "scopeNote": "MUST be narrowed to StandardCreditMemo, CarrierSubrogation or RecallRemediationCredit before proposing any action.",
+      "resolved_to": "StandardCreditMemo",
+      "because": "no recall and no open carrier claim"
+    },
+    {
+      "matched": "subrogation",
+      "concept": "CarrierSubrogation",
+      "prefLabel": "Carrier Insurance Subrogation",
+      "ambiguous": false,
+      "scopeNote": null
+    }
+  ],
+  "flags": [],
+  "assessment": {
+    "verdict": "NO_EXCURSION",
+    "reasons": [
+      "all readings between 3.8C and 6.9C, inside the 2.0C to 8.0C band"
+    ],
+    "steps": [
+      {
+        "check": "telemetry complete",
+        "sop": "SOP-01 v3.2 s2.4",
+        "saw": "sensor_status=OK",
+        "ok": true
+      },
+      {
+        "check": "zero-tolerance freeze (2-8C biologics)",
+        "sop": "SOP-01 v3.2 s2.2",
+        "saw": "min 3.8C",
+        "ok": true
+      },
+      {
+        "check": "cumulative time vs stability budget",
+        "sop": "SOP-01 v3.2 s2.1, s2.3",
+        "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 24.0h",
+        "ok": true
+      },
+      {
+        "check": "peak temperature vs ceiling",
+        "sop": "Product Stability Handbook 2026",
+        "saw": "peak 6.9C, ceiling 20.0",
+        "ok": true
+      },
+      {
+        "check": "regional override (EU-GDP 4h)",
+        "sop": "SOP-06 v1.8 s2",
+        "saw": "jurisdiction US, 0.0h",
+        "ok": true
+      },
+      {
+        "check": "gene therapy: any anomaly needs a QP",
+        "sop": "SOP-01 v3.2 s2.5",
+        "saw": "class Diagnostics_Ambient, anomaly=False",
+        "ok": true
+      }
+    ],
+    "prior_hours": 0.0,
+    "current_hours": 0.0,
+    "total_hours": 0.0,
+    "budget_hours": 24.0,
+    "min_c": 3.8,
+    "max_c": 6.9,
+    "band_c": [
+      2.0,
+      8.0
+    ],
+    "sensor_status": "OK",
+    "needs_qp": false,
+    "gene_therapy": false
+  },
+  "contracts": [
+    "STD-US-2025"
+  ],
+  "proposals": [
+    {
+      "label": "Credit $1,650 on SHP-9014",
+      "tool": "issue_credit_memo",
+      "args": {
+        "shipment_id": "SHP-9014",
+        "account_id": "ACC-007",
+        "amount_usd": 1650.0,
+        "reason_code": "DAMAGED_IN_TRANSIT",
+        "approver_staff_id": "STF-102"
+      },
+      "guard": {
+        "conforms": true,
+        "violations": [],
+        "ms": 311.6
+      },
+      "status": "ready_for_approval",
+      "approvers": [
+        {
+          "staff_id": "STF-102",
+          "name": "Hannah Brooks",
+          "role": "Tier1_Support_Agent"
+        }
+      ],
+      "preview": "Credit $1,650.00 to ACC-007 for SHP-9014 (DAMAGED_IN_TRANSIT), approved by STF-102"
+    }
+  ],
+  "escalations": [],
+  "disposition": "needs_approval",
+  "reply": {
+    "status": "draft_held_for_human",
+    "text": "Hello,\n\nWe have prepared a credit of $1,650.00 against SHP-9014 (shipment is recorded as damaged in transit). It will be posted once Hannah Brooks approves it.\n\nNorthstar Customer Operations\n\nReferences: SOP-03 v4.0 s1"
+  },
+  "citations": [
+    "SOP-03 v4.0 s1"
+  ],
+  "latency_ms": 313.8,
+  "trace_id": "859244c1ca61964cee0e8451b51b159c",
+  "spans": [
+    {
+      "span_id": "6a9c29bd03c28e37",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 313.7,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1014",
+        "northstar.ticket.channel": "portal",
+        "northstar.ticket.sender": "labmanager@midwestlabs.com",
+        "northstar.user": "STF-102",
+        "northstar.disposition": "needs_approval"
+      }
+    },
+    {
+      "span_id": "adbaa0920e4ee2aa",
+      "parent_id": "6a9c29bd03c28e37",
+      "name": "read_ticket",
+      "start_ms": 0.2,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "credit_request"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [
+            "SHP-9014"
+          ],
+          "lot_ids": [],
+          "product_ids": [
+            "PRD-502"
+          ],
+          "account_ids": [],
+          "amounts_usd": [
+            1650.0,
+            1650.0,
+            1650.0
+          ],
+          "quantity": 10,
+          "hubs": []
+        }
+      }
+    },
+    {
+      "span_id": "602ed79ba5b41a26",
+      "parent_id": "adbaa0920e4ee2aa",
+      "name": "classify keyword-rules",
+      "start_ms": 0.2,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "Crushed reagent box on SHP-9014 ($1,650) \u2014 request credit memo\nOuter carton of SHP-9014 (10 boxes ElisaPro-Kit, $1,650) was crushed on arrival with broken glass vials. No subrogation claim needed\u2014please issue a credit memo of $1,650.",
+        "gen_ai.output.messages": {
+          "requests": [
+            "credit_request"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "4eaead08e0fa3d9a",
+      "parent_id": "6a9c29bd03c28e37",
+      "name": "execute_tool lookup_shipment",
+      "start_ms": 0.5,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_shipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9014"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "shipment_id": "SHP-9014",
+          "account_id": "ACC-007",
+          "product_id": "PRD-502",
+          "lot_id": "LOT-NB-5504",
+          "origin_hub": "US-EWR",
+          "carrier": "UPS-Premier",
+          "quantity": 10,
+          "order_value_usd": 1650.0,
+          "ship_date": "2026-11-27",
+          "status": "DAMAGED_IN_TRANSIT",
+          "subrogation_open": false,
+          "sensor_log_id": "SENS-9014",
+          "rerouted_to": null
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "99cb91ff69307145",
+      "parent_id": "6a9c29bd03c28e37",
+      "name": "execute_tool lookup_product",
+      "start_ms": 0.6,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_product",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "product_id": "PRD-502"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "product_id": "PRD-502",
+          "name": "ElisaPro-Kit Reagent Box",
+          "product_class": "Diagnostics_Ambient",
+          "band_c": [
+            2.0,
+            8.0
+          ],
+          "max_cumulative_excursion_hours": 24.0,
+          "unit_price_usd": 165.0,
+          "is_controlled": false,
+          "regulatory_category": "IVD-Chilled",
+          "handling_notes": "Chilled reagent; 24h tolerance up to 20C."
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "375149c1ca5a90dc",
+      "parent_id": "6a9c29bd03c28e37",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 0.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "LOT-NB-5504"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-5504",
+              "product_id": "PRD-502",
+              "hub": "US-EWR",
+              "status": "RELEASED",
+              "expiry_date": "2027-09-30",
+              "usable_qty": 210,
+              "blocked_qty": 0,
+              "qa_notes": "Chilled reagent."
+            }
+          ],
+          "released_usable_total": 210
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "bc559b1c2aaf0275",
+      "parent_id": "6a9c29bd03c28e37",
+      "name": "execute_tool lookup_sensor_log",
+      "start_ms": 0.9,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_sensor_log",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "sensor_log_id": "SENS-9014"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "sensor_log_id": "SENS-9014",
+          "shipment_id": "SHP-9014",
+          "required_band_c": [
+            2.0,
+            8.0
+          ],
+          "prior_lot_excursion_hours": 0.0,
+          "current_leg_excursion_hours": 0.0,
+          "min_recorded_c": 3.8,
+          "max_recorded_c": 6.9,
+          "sensor_status": "OK",
+          "sample_readings_c": [
+            5.0,
+            3.8,
+            6.9,
+            5.0
+          ]
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "6a2760d6aa516149",
+      "parent_id": "6a9c29bd03c28e37",
+      "name": "execute_tool lookup_account",
+      "start_ms": 1.0,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-007"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-007",
+          "name": "Midwest Clinical Labs",
+          "type": "Research_Lab",
+          "parent_account_id": null,
+          "tier": "Standard",
+          "jurisdiction": "US",
+          "licence_id": "US-DEA-MW33190",
+          "licence_status": "ACTIVE",
+          "licence_expiry": "2027-03-15",
+          "licence_valid_today": true,
+          "verified_ship_to_address": "400 N Michigan Ave, Chicago, IL 60611",
+          "contract_ref": "STD-US-2025",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "96ed276e7116897d",
+      "parent_id": "6a9c29bd03c28e37",
+      "name": "reason_over_graph",
+      "start_ms": 1.1,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.graph.parents": [],
+        "northstar.graph.covered_by": [
+          "STD-US-2025"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "ACTIVE until 2027-03-15",
+        "northstar.graph.controlled_product": false,
+        "northstar.graph.blocked_lot": false,
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "db58d9a3effabf0b",
+      "parent_id": "6a9c29bd03c28e37",
+      "name": "assess_excursion",
+      "start_ms": 1.3,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.assessment.verdict": "NO_EXCURSION",
+        "northstar.assessment.reasons": [
+          "all readings between 3.8C and 6.9C, inside the 2.0C to 8.0C band"
+        ],
+        "northstar.assessment.steps": [
+          {
+            "check": "telemetry complete",
+            "sop": "SOP-01 v3.2 s2.4",
+            "saw": "sensor_status=OK",
+            "ok": true
+          },
+          {
+            "check": "zero-tolerance freeze (2-8C biologics)",
+            "sop": "SOP-01 v3.2 s2.2",
+            "saw": "min 3.8C",
+            "ok": true
+          },
+          {
+            "check": "cumulative time vs stability budget",
+            "sop": "SOP-01 v3.2 s2.1, s2.3",
+            "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 24.0h",
+            "ok": true
+          },
+          {
+            "check": "peak temperature vs ceiling",
+            "sop": "Product Stability Handbook 2026",
+            "saw": "peak 6.9C, ceiling 20.0",
+            "ok": true
+          },
+          {
+            "check": "regional override (EU-GDP 4h)",
+            "sop": "SOP-06 v1.8 s2",
+            "saw": "jurisdiction US, 0.0h",
+            "ok": true
+          },
+          {
+            "check": "gene therapy: any anomaly needs a QP",
+            "sop": "SOP-01 v3.2 s2.5",
+            "saw": "class Diagnostics_Ambient, anomaly=False",
+            "ok": true
+          }
+        ],
+        "gen_ai.usage.input_tokens": 0
+      }
+    },
+    {
+      "span_id": "b32c0e3047bd4827",
+      "parent_id": "6a9c29bd03c28e37",
+      "name": "resolve_terms",
+      "start_ms": 1.3,
+      "duration_ms": 0.4,
+      "attributes": {
+        "northstar.terms": [
+          {
+            "matched": "credit memo",
+            "concept": "WriteOff",
+            "prefLabel": "Write-off / credit (ambiguous)",
+            "ambiguous": true,
+            "scopeNote": "MUST be narrowed to StandardCreditMemo, CarrierSubrogation or RecallRemediationCredit before proposing any action.",
+            "resolved_to": "StandardCreditMemo",
+            "because": "no recall and no open carrier claim"
+          },
+          {
+            "matched": "subrogation",
+            "concept": "CarrierSubrogation",
+            "prefLabel": "Carrier Insurance Subrogation",
+            "ambiguous": false,
+            "scopeNote": null
+          }
+        ]
+      }
+    },
+    {
+      "span_id": "f8041faf39bd7033",
+      "parent_id": "6a9c29bd03c28e37",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 1.8,
+      "duration_ms": 311.7,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "issue_credit_memo",
+          "shipment_id": "SHP-9014",
+          "account_id": "ACC-007",
+          "amount_usd": 1650.0,
+          "reason_code": "DAMAGED_IN_TRANSIT",
+          "approver_staff_id": "STF-102"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 311.6,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "d929a9ff39794252",
+      "parent_id": "6a9c29bd03c28e37",
+      "name": "execute_tool issue_credit_memo",
+      "start_ms": 313.5,
+      "duration_ms": 0.2,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "issue_credit_memo",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9014",
+          "account_id": "ACC-007",
+          "amount_usd": 1650.0,
+          "reason_code": "DAMAGED_IN_TRANSIT",
+          "approver_staff_id": "STF-102",
+          "confirm": false
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "preview": true,
+          "would_post": {
+            "shipment_id": "SHP-9014",
+            "account_id": "ACC-007",
+            "amount_usd": 1650.0,
+            "reason_code": "DAMAGED_IN_TRANSIT",
+            "approver_staff_id": "STF-102",
+            "secondary_approver_staff_id": null
+          },
+          "summary": "Credit $1,650.00 to ACC-007 for SHP-9014 (DAMAGED_IN_TRANSIT), approved by STF-102"
+        },
+        "northstar.tool.writes": true
+      }
+    }
+  ]
+}

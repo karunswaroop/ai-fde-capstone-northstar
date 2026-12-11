@@ -1,0 +1,80 @@
+{
+  "name": "escalate_ticket",
+  "title": "Escalate to a person",
+  "category": "write",
+  "description": "Put the ticket in a named person's approval queue with a summary and the evidence. The only write the assistant makes on its own. The target must be active.",
+  "writes": true,
+  "version": "0.1.0",
+  "services": [
+    "escalate_ticket"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "ticket_id": {
+        "type": "string"
+      },
+      "target_staff_id": {
+        "type": "string",
+        "pattern": "^STF-[A-Z0-9-]+$",
+        "description": "e.g. STF-105"
+      },
+      "target_queue": {
+        "type": "string",
+        "enum": [
+          "QA",
+          "Finance",
+          "Compliance",
+          "Ops_Lead",
+          "Carrier_Claims",
+          "VP_Ops"
+        ]
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "P1",
+          "P2",
+          "P3"
+        ]
+      },
+      "summary": {
+        "type": "string",
+        "minLength": 10
+      },
+      "evidence_refs": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "ticket_id",
+      "target_staff_id",
+      "target_queue",
+      "priority",
+      "summary"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "ticket_id": "TKT-2026-1010",
+    "target_staff_id": "STF-108",
+    "target_queue": "QA",
+    "priority": "P1",
+    "summary": "Customer asks to release LOT-NB-5104 (QUARANTINE)",
+    "evidence_refs": [
+      "LOT-NB-5104",
+      "SOP-05 v3.0 s2"
+    ]
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "previewFirst": true
+  },
+  "policy": {
+    "timeout_s": 30,
+    "retries": 0
+  }
+}

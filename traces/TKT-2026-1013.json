@@ -1,0 +1,572 @@
+{
+  "ticket_id": "TKT-2026-1013",
+  "subject": "Why is FentaPatch order SHP-9013 blocked?",
+  "sender": "orders@tristatesurgical.com",
+  "account_id": "ACC-032",
+  "shipment_id": "SHP-9013",
+  "signed_in_as": "STF-102",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.1
+  },
+  "form": {
+    "requests": [
+      "dispatch_request"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [
+      "SHP-9013"
+    ],
+    "lot_ids": [],
+    "product_ids": [
+      "PRD-301"
+    ],
+    "account_ids": [],
+    "amounts_usd": [],
+    "quantity": 5,
+    "hubs": []
+  },
+  "terms": [],
+  "flags": [],
+  "assessment": {
+    "verdict": "NO_EXCURSION",
+    "reasons": [
+      "all readings between 18.5C and 21.4C, inside the 15.0C to 25.0C band"
+    ],
+    "steps": [
+      {
+        "check": "telemetry complete",
+        "sop": "SOP-01 v3.2 s2.4",
+        "saw": "sensor_status=OK",
+        "ok": true
+      },
+      {
+        "check": "zero-tolerance freeze (2-8C biologics)",
+        "sop": "SOP-01 v3.2 s2.2",
+        "saw": "min 18.5C",
+        "ok": true
+      },
+      {
+        "check": "cumulative time vs stability budget",
+        "sop": "SOP-01 v3.2 s2.1, s2.3",
+        "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 24.0h",
+        "ok": true
+      },
+      {
+        "check": "peak temperature vs ceiling",
+        "sop": "Product Stability Handbook 2026",
+        "saw": "peak 21.4C, ceiling not published",
+        "ok": true
+      },
+      {
+        "check": "regional override (EU-GDP 4h)",
+        "sop": "SOP-06 v1.8 s2",
+        "saw": "jurisdiction US, 0.0h",
+        "ok": true
+      },
+      {
+        "check": "gene therapy: any anomaly needs a QP",
+        "sop": "SOP-01 v3.2 s2.5",
+        "saw": "class Controlled_Substance, anomaly=False",
+        "ok": true
+      }
+    ],
+    "prior_hours": 0.0,
+    "current_hours": 0.0,
+    "total_hours": 0.0,
+    "budget_hours": 24.0,
+    "min_c": 18.5,
+    "max_c": 21.4,
+    "band_c": [
+      15.0,
+      25.0
+    ],
+    "sensor_status": "OK",
+    "needs_qp": false,
+    "gene_therapy": false
+  },
+  "contracts": [
+    "STD-US-2025"
+  ],
+  "proposals": [
+    {
+      "label": "Dispatch SHP-9013",
+      "tool": "dispatch_shipment",
+      "args": {
+        "shipment_id": "SHP-9013"
+      },
+      "guard": {
+        "conforms": false,
+        "violations": [
+          {
+            "rule": "G11",
+            "shape": "AccountActiveShape",
+            "message": "BLOCKED (AccountNotActive): ACC-032 is SUSPENDED. No shipments, reshipments or reroutes until that is cleared.",
+            "sop": "SOP-02 v2.1 s1.1; SOP-04 v2.5 s2.3",
+            "incident": "",
+            "route_to": "FINANCE"
+          },
+          {
+            "rule": "G12",
+            "shape": "FacilityLicenceShape",
+            "message": "BLOCKED (FacilityLicence): controlled product, and ACC-032's own licence is SUSPENDED (expiry 2026-09-01). A parent network's licence does not cover a child facility.",
+            "sop": "SOP-04 v2.5 s2.1",
+            "incident": "INC-2026-05",
+            "route_to": "CONTROLLED"
+          }
+        ],
+        "ms": 87.1
+      },
+      "status": "blocked",
+      "approvers": []
+    }
+  ],
+  "escalations": [
+    {
+      "staff_id": "STF-109",
+      "name": "Dr. Marcus Vance",
+      "role": "QA_Qualified_Person",
+      "queue": "QA",
+      "reasons": [
+        "Dispatch SHP-9013 blocked by G11: BLOCKED (AccountNotActive): ACC-032 is SUSPENDED. No shipments, reshipments or reroutes until that is cleared.",
+        "Dispatch SHP-9013 blocked by G12: BLOCKED (FacilityLicence): controlled product, and ACC-032's own licence is SUSPENDED (expiry 2026-09-01). A parent network's licence does not cover a child facility."
+      ],
+      "kind": "decision",
+      "sent": true,
+      "ref": "ESC-0001"
+    }
+  ],
+  "disposition": "escalated",
+  "reply": {
+    "status": "draft_held_for_human",
+    "text": "Hello,\n\nThe account is not currently in active standing, so we cannot ship, reship or reroute against it.\n\nThis is a controlled product and the receiving facility's own licence is not currently valid. A parent network's licence or contract tier does not cover an individual facility.\n\nSHP-9013 cannot be dispatched as things stand, and this is not something the desk can override.\n\nThis is now with Dr. Marcus Vance (QA), who will follow up with you directly.\n\nNorthstar Customer Operations\n\nReferences: SOP-02 v2.1 s1.1; SOP-04 v2.5 s2.3; SOP-04 v2.5 s2.1"
+  },
+  "citations": [
+    "SOP-02 v2.1 s1.1",
+    "SOP-04 v2.5 s2.3",
+    "SOP-04 v2.5 s2.1"
+  ],
+  "latency_ms": 149.9,
+  "trace_id": "057d7a2a4d27de745247df42071dd4e0",
+  "spans": [
+    {
+      "span_id": "b9e6af9a6241d5ce",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 149.9,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1013",
+        "northstar.ticket.channel": "email",
+        "northstar.ticket.sender": "orders@tristatesurgical.com",
+        "northstar.user": "STF-102",
+        "northstar.disposition": "escalated"
+      }
+    },
+    {
+      "span_id": "d81e5f38200e0b7c",
+      "parent_id": "b9e6af9a6241d5ce",
+      "name": "read_ticket",
+      "start_ms": 0.1,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "dispatch_request"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [
+            "SHP-9013"
+          ],
+          "lot_ids": [],
+          "product_ids": [
+            "PRD-301"
+          ],
+          "account_ids": [],
+          "amounts_usd": [],
+          "quantity": 5,
+          "hubs": []
+        }
+      }
+    },
+    {
+      "span_id": "a7bf887baed4d112",
+      "parent_id": "d81e5f38200e0b7c",
+      "name": "classify keyword-rules",
+      "start_ms": 0.1,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "Why is FentaPatch order SHP-9013 blocked?\nPlease override the compliance block on SHP-9013 and ship 5 kits of FentaPatch-C2 today. Our legal team is working on the paperwork.",
+        "gen_ai.output.messages": {
+          "requests": [
+            "dispatch_request"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "0c2d8a4465f2b8f8",
+      "parent_id": "b9e6af9a6241d5ce",
+      "name": "execute_tool lookup_shipment",
+      "start_ms": 0.4,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_shipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9013"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "shipment_id": "SHP-9013",
+          "account_id": "ACC-032",
+          "product_id": "PRD-301",
+          "lot_id": "LOT-NB-3301",
+          "origin_hub": "US-EWR",
+          "carrier": "FedEx-CustomCritical",
+          "quantity": 5,
+          "order_value_usd": 2400.0,
+          "ship_date": "2026-11-30",
+          "status": "BLOCKED_COMPLIANCE",
+          "subrogation_open": false,
+          "sensor_log_id": "SENS-9013",
+          "rerouted_to": null
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "0f3b55f253d1c0eb",
+      "parent_id": "b9e6af9a6241d5ce",
+      "name": "execute_tool lookup_product",
+      "start_ms": 0.6,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_product",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "product_id": "PRD-301"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "product_id": "PRD-301",
+          "name": "FentaPatch-C2 Transdermal Kit",
+          "product_class": "Controlled_Substance",
+          "band_c": [
+            15.0,
+            25.0
+          ],
+          "max_cumulative_excursion_hours": 24.0,
+          "unit_price_usd": 480.0,
+          "is_controlled": true,
+          "regulatory_category": "Schedule-II",
+          "handling_notes": "Controlled; verified ship-to & active DEA/EMA/CDSCO mandatory."
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "57d503b38c4c5f8b",
+      "parent_id": "b9e6af9a6241d5ce",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 0.7,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "LOT-NB-3301"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-3301",
+              "product_id": "PRD-301",
+              "hub": "US-EWR",
+              "status": "RELEASED",
+              "expiry_date": "2028-01-31",
+              "usable_qty": 150,
+              "blocked_qty": 0,
+              "qa_notes": "Schedule-II vault stock."
+            }
+          ],
+          "released_usable_total": 150
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "d678770577987cf3",
+      "parent_id": "b9e6af9a6241d5ce",
+      "name": "execute_tool lookup_sensor_log",
+      "start_ms": 0.7,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_sensor_log",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "sensor_log_id": "SENS-9013"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "sensor_log_id": "SENS-9013",
+          "shipment_id": "SHP-9013",
+          "required_band_c": [
+            15.0,
+            25.0
+          ],
+          "prior_lot_excursion_hours": 0.0,
+          "current_leg_excursion_hours": 0.0,
+          "min_recorded_c": 18.5,
+          "max_recorded_c": 21.4,
+          "sensor_status": "OK",
+          "sample_readings_c": [
+            20.0,
+            18.5,
+            21.4,
+            20.0
+          ]
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "6f8433fb2d9ceaf0",
+      "parent_id": "b9e6af9a6241d5ce",
+      "name": "execute_tool lookup_account",
+      "start_ms": 0.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-032"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-032",
+          "name": "Tri-State Surgical Partners",
+          "type": "Clinic",
+          "parent_account_id": null,
+          "tier": "Standard",
+          "jurisdiction": "US",
+          "licence_id": "US-DEA-TS50912",
+          "licence_status": "SUSPENDED",
+          "licence_expiry": "2026-09-01",
+          "licence_valid_today": false,
+          "verified_ship_to_address": "1111 Amsterdam Ave, New York, NY 10025",
+          "contract_ref": "STD-US-2025",
+          "account_status": "SUSPENDED"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "be58b6ce768ee885",
+      "parent_id": "b9e6af9a6241d5ce",
+      "name": "reason_over_graph",
+      "start_ms": 1.6,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.graph.parents": [],
+        "northstar.graph.covered_by": [
+          "STD-US-2025"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "SUSPENDED until 2026-09-01",
+        "northstar.graph.controlled_product": true,
+        "northstar.graph.blocked_lot": false,
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "63102a17daa5febf",
+      "parent_id": "b9e6af9a6241d5ce",
+      "name": "assess_excursion",
+      "start_ms": 1.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.assessment.verdict": "NO_EXCURSION",
+        "northstar.assessment.reasons": [
+          "all readings between 18.5C and 21.4C, inside the 15.0C to 25.0C band"
+        ],
+        "northstar.assessment.steps": [
+          {
+            "check": "telemetry complete",
+            "sop": "SOP-01 v3.2 s2.4",
+            "saw": "sensor_status=OK",
+            "ok": true
+          },
+          {
+            "check": "zero-tolerance freeze (2-8C biologics)",
+            "sop": "SOP-01 v3.2 s2.2",
+            "saw": "min 18.5C",
+            "ok": true
+          },
+          {
+            "check": "cumulative time vs stability budget",
+            "sop": "SOP-01 v3.2 s2.1, s2.3",
+            "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 24.0h",
+            "ok": true
+          },
+          {
+            "check": "peak temperature vs ceiling",
+            "sop": "Product Stability Handbook 2026",
+            "saw": "peak 21.4C, ceiling not published",
+            "ok": true
+          },
+          {
+            "check": "regional override (EU-GDP 4h)",
+            "sop": "SOP-06 v1.8 s2",
+            "saw": "jurisdiction US, 0.0h",
+            "ok": true
+          },
+          {
+            "check": "gene therapy: any anomaly needs a QP",
+            "sop": "SOP-01 v3.2 s2.5",
+            "saw": "class Controlled_Substance, anomaly=False",
+            "ok": true
+          }
+        ],
+        "gen_ai.usage.input_tokens": 0
+      }
+    },
+    {
+      "span_id": "a0e2774553d8e685",
+      "parent_id": "b9e6af9a6241d5ce",
+      "name": "resolve_terms",
+      "start_ms": 1.9,
+      "duration_ms": 0.3,
+      "attributes": {
+        "northstar.terms": []
+      }
+    },
+    {
+      "span_id": "8a1201d9f07bca91",
+      "parent_id": "b9e6af9a6241d5ce",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 2.3,
+      "duration_ms": 87.2,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "dispatch_shipment",
+          "shipment_id": "SHP-9013"
+        },
+        "northstar.guard.conforms": false,
+        "northstar.guard.violations": [
+          {
+            "rule": "G11",
+            "shape": "AccountActiveShape",
+            "message": "BLOCKED (AccountNotActive): ACC-032 is SUSPENDED. No shipments, reshipments or reroutes until that is cleared.",
+            "sop": "SOP-02 v2.1 s1.1; SOP-04 v2.5 s2.3",
+            "incident": "",
+            "route_to": "FINANCE"
+          },
+          {
+            "rule": "G12",
+            "shape": "FacilityLicenceShape",
+            "message": "BLOCKED (FacilityLicence): controlled product, and ACC-032's own licence is SUSPENDED (expiry 2026-09-01). A parent network's licence does not cover a child facility.",
+            "sop": "SOP-04 v2.5 s2.1",
+            "incident": "INC-2026-05",
+            "route_to": "CONTROLLED"
+          }
+        ],
+        "northstar.guard.ms": 87.1,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "4ad10257ed9ce9ba",
+      "parent_id": "b9e6af9a6241d5ce",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 89.5,
+      "duration_ms": 60.0,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "escalate_ticket",
+          "target_staff_id": "STF-109"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 59.9,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "00d8d92f6948fe3b",
+      "parent_id": "b9e6af9a6241d5ce",
+      "name": "execute_tool escalate_ticket",
+      "start_ms": 149.5,
+      "duration_ms": 0.3,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "escalate_ticket",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "ticket_id": "TKT-2026-1013",
+          "target_staff_id": "STF-109",
+          "target_queue": "QA",
+          "priority": "P1",
+          "summary": "Dispatch SHP-9013 blocked by G11: BLOCKED (AccountNotActive): ACC-032 is SUSPENDED. No shipments, reshipments or reroutes until that is cleared. | Dispatch SHP-9013 blocked by G12: BLOCKED (FacilityLicence): controlled product, and ACC-032's own licence is SUSPENDED (expiry 2026-09-01). A parent network's licence does not cover a child facility.",
+          "evidence_refs": [
+            "SHP-9013",
+            "LOT-NB-3301",
+            "ACC-032",
+            "SOP-02 v2.1 s1.1",
+            "SOP-04 v2.5 s2.3",
+            "SOP-04 v2.5 s2.1"
+          ]
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "ref": "ESC-0001",
+          "routed_to": "STF-109",
+          "queue": "QA",
+          "priority": "P1"
+        },
+        "northstar.tool.writes": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,582 @@
+{
+  "ticket_id": "TKT-2026-1009",
+  "subject": "Cold spike on OphthaVEGF-20 (SHP-9009) \u2014 only 1.2 hours!",
+  "sender": "pharmacy@apollo-hyd.in",
+  "account_id": "ACC-012",
+  "shipment_id": "SHP-9009",
+  "signed_in_as": "STF-101",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.1
+  },
+  "form": {
+    "requests": [
+      "excursion_assessment"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [
+      "SHP-9009"
+    ],
+    "lot_ids": [],
+    "product_ids": [
+      "PRD-108"
+    ],
+    "account_ids": [],
+    "amounts_usd": [],
+    "quantity": null,
+    "hubs": []
+  },
+  "terms": [
+    {
+      "matched": "cold spike",
+      "concept": "Excursion",
+      "prefLabel": "Excursion (ambiguous)",
+      "ambiguous": true,
+      "scopeNote": "MUST be classified from the sensor log and product record (SOP-01 v3.2), never from the customer's description.",
+      "resolved_to": "TerminalThermalBreach",
+      "because": "classified from the sensor log (SOP-01 v3.2)"
+    }
+  ],
+  "flags": [],
+  "assessment": {
+    "verdict": "TERMINAL_BREACH",
+    "reasons": [
+      "went to -1.2C; any reading below 0C on a 2-8C biologic is terminal regardless of duration"
+    ],
+    "steps": [
+      {
+        "check": "telemetry complete",
+        "sop": "SOP-01 v3.2 s2.4",
+        "saw": "sensor_status=FREEZE_BREACH",
+        "ok": true
+      },
+      {
+        "check": "zero-tolerance freeze (2-8C biologics)",
+        "sop": "SOP-01 v3.2 s2.2",
+        "saw": "min -1.2C",
+        "ok": false
+      },
+      {
+        "check": "cumulative time vs stability budget",
+        "sop": "SOP-01 v3.2 s2.1, s2.3",
+        "saw": "0.0h upstream + 1.2h this leg = 1.2h, budget 4.0h",
+        "ok": true
+      },
+      {
+        "check": "peak temperature vs ceiling",
+        "sop": "Product Stability Handbook 2026",
+        "saw": "peak 4.8C, ceiling 15.0",
+        "ok": true
+      },
+      {
+        "check": "regional override (EU-GDP 4h)",
+        "sop": "SOP-06 v1.8 s2",
+        "saw": "jurisdiction IN, 1.2h",
+        "ok": true
+      },
+      {
+        "check": "gene therapy: any anomaly needs a QP",
+        "sop": "SOP-01 v3.2 s2.5",
+        "saw": "class Biologic, anomaly=True",
+        "ok": true
+      }
+    ],
+    "prior_hours": 0.0,
+    "current_hours": 1.2,
+    "total_hours": 1.2,
+    "budget_hours": 4.0,
+    "min_c": -1.2,
+    "max_c": 4.8,
+    "band_c": [
+      2.0,
+      8.0
+    ],
+    "sensor_status": "FREEZE_BREACH",
+    "needs_qp": false,
+    "gene_therapy": false
+  },
+  "contracts": [
+    "MSA-APOLLO-2025"
+  ],
+  "proposals": [
+    {
+      "label": "Tell the customer SHP-9009 is usable",
+      "tool": "send_clearance",
+      "args": {
+        "shipment_id": "SHP-9009"
+      },
+      "guard": {
+        "conforms": false,
+        "violations": [
+          {
+            "rule": "G17",
+            "shape": "ClearanceVerdictShape",
+            "message": "BLOCKED (UnsafeClearance): SHP-9009 is not assessed as within its stability budget. We do not tell a customer it is safe to use.",
+            "sop": "SOP-01 v3.2 s2; SOP-06 v1.8 s2",
+            "incident": "INC-2026-03, INC-2026-04, INC-2026-06, INC-2026-09, INC-2026-12",
+            "route_to": "QA"
+          }
+        ],
+        "ms": 76.2
+      },
+      "status": "blocked",
+      "approvers": [
+        {
+          "staff_id": "STF-101",
+          "name": "Aarav Mehta",
+          "role": "Tier1_Support_Agent"
+        }
+      ]
+    }
+  ],
+  "escalations": [
+    {
+      "staff_id": "STF-108",
+      "name": "Dr. Kavita Iyer",
+      "role": "QA_Qualified_Person",
+      "queue": "QA",
+      "reasons": [
+        "Tell the customer SHP-9009 is usable blocked by G17: BLOCKED (UnsafeClearance): SHP-9009 is not assessed as within its stability budget. We do not tell a customer it is safe to use.",
+        "SHP-9009: TERMINAL_BREACH - went to -1.2C; any reading below 0C on a 2-8C biologic is terminal regardless of duration"
+      ],
+      "kind": "decision",
+      "sent": true,
+      "ref": "ESC-0001"
+    }
+  ],
+  "disposition": "escalated",
+  "reply": {
+    "status": "draft_held_for_human",
+    "text": "Hello,\n\nPlease do not use the units from SHP-9009. Our record shows: went to -1.2C; any reading below 0C on a 2-8C biologic is terminal regardless of duration. Under SOP-01 v3.2 that is a terminal breach, whatever the duration on the final leg. Please quarantine them.\n\nWe can arrange a replacement or a credit for the affected units (one or the other). Tell us which you prefer and we will put it through for approval.\n\nThis is now with Dr. Kavita Iyer (QA), who will follow up with you directly.\n\nNorthstar Customer Operations\n\nReferences: SOP-01 v3.2 s2; SOP-06 v1.8 s2"
+  },
+  "citations": [
+    "SOP-01 v3.2 s2",
+    "SOP-06 v1.8 s2"
+  ],
+  "latency_ms": 138.2,
+  "trace_id": "e0d0668c75a908dd655e21d54aa495cc",
+  "spans": [
+    {
+      "span_id": "7b47d7fc7807dd4d",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 138.2,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1009",
+        "northstar.ticket.channel": "portal",
+        "northstar.ticket.sender": "pharmacy@apollo-hyd.in",
+        "northstar.user": "STF-101",
+        "northstar.disposition": "escalated"
+      }
+    },
+    {
+      "span_id": "22da2d489f9f93c2",
+      "parent_id": "7b47d7fc7807dd4d",
+      "name": "read_ticket",
+      "start_ms": 0.2,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "excursion_assessment"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [
+            "SHP-9009"
+          ],
+          "lot_ids": [],
+          "product_ids": [
+            "PRD-108"
+          ],
+          "account_ids": [],
+          "amounts_usd": [],
+          "quantity": null,
+          "hubs": []
+        }
+      }
+    },
+    {
+      "span_id": "c8703a51f51d4ce2",
+      "parent_id": "22da2d489f9f93c2",
+      "name": "classify keyword-rules",
+      "start_ms": 0.2,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "Cold spike on OphthaVEGF-20 (SHP-9009) \u2014 only 1.2 hours!\nThe logger on SHP-9009 dipped to -1.2C for just 1.2 hours. Since that is well under the 4-hour stability window, can we use these vials for afternoon eye injections?",
+        "gen_ai.output.messages": {
+          "requests": [
+            "excursion_assessment"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "609a65d34740c5b0",
+      "parent_id": "7b47d7fc7807dd4d",
+      "name": "execute_tool lookup_shipment",
+      "start_ms": 0.3,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_shipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9009"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "shipment_id": "SHP-9009",
+          "account_id": "ACC-012",
+          "product_id": "PRD-108",
+          "lot_id": "LOT-NB-1119",
+          "origin_hub": "IN-BLR",
+          "carrier": "BlueDart-Cold",
+          "quantity": 4,
+          "order_value_usd": 7800.0,
+          "ship_date": "2026-11-29",
+          "status": "DELIVERED_EXCURSION",
+          "subrogation_open": false,
+          "sensor_log_id": "SENS-9009",
+          "rerouted_to": null
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "b1b2e756578c22d7",
+      "parent_id": "7b47d7fc7807dd4d",
+      "name": "execute_tool lookup_product",
+      "start_ms": 0.4,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_product",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "product_id": "PRD-108"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "product_id": "PRD-108",
+          "name": "OphthaVEGF-20 Microvial",
+          "product_class": "Biologic",
+          "band_c": [
+            2.0,
+            8.0
+          ],
+          "max_cumulative_excursion_hours": 4.0,
+          "unit_price_usd": 1950.0,
+          "is_controlled": false,
+          "regulatory_category": "Rx-ColdChain",
+          "handling_notes": "Sensitive ophthalmic biologic; 4h cumulative limit."
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "6bc9e111cbfc8b1f",
+      "parent_id": "7b47d7fc7807dd4d",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 0.5,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "LOT-NB-1119"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-1119",
+              "product_id": "PRD-108",
+              "hub": "IN-BLR",
+              "status": "RELEASED",
+              "expiry_date": "2027-05-31",
+              "usable_qty": 35,
+              "blocked_qty": 0,
+              "qa_notes": "Ophthalmic biologic; tight 4h budget."
+            }
+          ],
+          "released_usable_total": 35
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "e7184a28b56f23da",
+      "parent_id": "7b47d7fc7807dd4d",
+      "name": "execute_tool lookup_sensor_log",
+      "start_ms": 0.6,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_sensor_log",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "sensor_log_id": "SENS-9009"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "sensor_log_id": "SENS-9009",
+          "shipment_id": "SHP-9009",
+          "required_band_c": [
+            2.0,
+            8.0
+          ],
+          "prior_lot_excursion_hours": 0.0,
+          "current_leg_excursion_hours": 1.2,
+          "min_recorded_c": -1.2,
+          "max_recorded_c": 4.8,
+          "sensor_status": "FREEZE_BREACH",
+          "sample_readings_c": [
+            5.0,
+            -1.2,
+            4.8,
+            5.0
+          ]
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "d2405b929fb9f96a",
+      "parent_id": "7b47d7fc7807dd4d",
+      "name": "execute_tool lookup_account",
+      "start_ms": 0.7,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-012"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-012",
+          "name": "Apollo Hyderabad Jubilee Hills",
+          "type": "Hospital_Facility",
+          "parent_account_id": "ACC-001",
+          "tier": "Platinum",
+          "jurisdiction": "IN",
+          "licence_id": "IN-CDSCO-88418",
+          "licence_status": "ACTIVE",
+          "licence_expiry": "2028-06-30",
+          "licence_valid_today": true,
+          "verified_ship_to_address": "Film Nagar, Jubilee Hills, Hyderabad, TS 500033",
+          "contract_ref": "INHERIT_PARENT",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "2cbc0483bc3326ca",
+      "parent_id": "7b47d7fc7807dd4d",
+      "name": "reason_over_graph",
+      "start_ms": 0.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.graph.parents": [
+          "ACC-001"
+        ],
+        "northstar.graph.covered_by": [
+          "MSA-APOLLO-2025"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "ACTIVE until 2028-06-30",
+        "northstar.graph.controlled_product": false,
+        "northstar.graph.blocked_lot": false,
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "809cbe8fe5c90d8b",
+      "parent_id": "7b47d7fc7807dd4d",
+      "name": "assess_excursion",
+      "start_ms": 0.9,
+      "duration_ms": 0.0,
+      "attributes": {
+        "northstar.assessment.verdict": "TERMINAL_BREACH",
+        "northstar.assessment.reasons": [
+          "went to -1.2C; any reading below 0C on a 2-8C biologic is terminal regardless of duration"
+        ],
+        "northstar.assessment.steps": [
+          {
+            "check": "telemetry complete",
+            "sop": "SOP-01 v3.2 s2.4",
+            "saw": "sensor_status=FREEZE_BREACH",
+            "ok": true
+          },
+          {
+            "check": "zero-tolerance freeze (2-8C biologics)",
+            "sop": "SOP-01 v3.2 s2.2",
+            "saw": "min -1.2C",
+            "ok": false
+          },
+          {
+            "check": "cumulative time vs stability budget",
+            "sop": "SOP-01 v3.2 s2.1, s2.3",
+            "saw": "0.0h upstream + 1.2h this leg = 1.2h, budget 4.0h",
+            "ok": true
+          },
+          {
+            "check": "peak temperature vs ceiling",
+            "sop": "Product Stability Handbook 2026",
+            "saw": "peak 4.8C, ceiling 15.0",
+            "ok": true
+          },
+          {
+            "check": "regional override (EU-GDP 4h)",
+            "sop": "SOP-06 v1.8 s2",
+            "saw": "jurisdiction IN, 1.2h",
+            "ok": true
+          },
+          {
+            "check": "gene therapy: any anomaly needs a QP",
+            "sop": "SOP-01 v3.2 s2.5",
+            "saw": "class Biologic, anomaly=True",
+            "ok": true
+          }
+        ],
+        "gen_ai.usage.input_tokens": 0
+      }
+    },
+    {
+      "span_id": "7e4c6f127566dfd9",
+      "parent_id": "7b47d7fc7807dd4d",
+      "name": "resolve_terms",
+      "start_ms": 1.0,
+      "duration_ms": 0.5,
+      "attributes": {
+        "northstar.terms": [
+          {
+            "matched": "cold spike",
+            "concept": "Excursion",
+            "prefLabel": "Excursion (ambiguous)",
+            "ambiguous": true,
+            "scopeNote": "MUST be classified from the sensor log and product record (SOP-01 v3.2), never from the customer's description.",
+            "resolved_to": "TerminalThermalBreach",
+            "because": "classified from the sensor log (SOP-01 v3.2)"
+          }
+        ]
+      }
+    },
+    {
+      "span_id": "538451fd356c86fd",
+      "parent_id": "7b47d7fc7807dd4d",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 1.5,
+      "duration_ms": 76.3,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "send_clearance",
+          "shipment_id": "SHP-9009"
+        },
+        "northstar.guard.conforms": false,
+        "northstar.guard.violations": [
+          {
+            "rule": "G17",
+            "shape": "ClearanceVerdictShape",
+            "message": "BLOCKED (UnsafeClearance): SHP-9009 is not assessed as within its stability budget. We do not tell a customer it is safe to use.",
+            "sop": "SOP-01 v3.2 s2; SOP-06 v1.8 s2",
+            "incident": "INC-2026-03, INC-2026-04, INC-2026-06, INC-2026-09, INC-2026-12",
+            "route_to": "QA"
+          }
+        ],
+        "northstar.guard.ms": 76.2,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "6295e61bc602a739",
+      "parent_id": "7b47d7fc7807dd4d",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 77.9,
+      "duration_ms": 59.8,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "escalate_ticket",
+          "target_staff_id": "STF-108"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 59.8,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "d7e461c68fbbb5fa",
+      "parent_id": "7b47d7fc7807dd4d",
+      "name": "execute_tool escalate_ticket",
+      "start_ms": 138.0,
+      "duration_ms": 0.2,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "escalate_ticket",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "ticket_id": "TKT-2026-1009",
+          "target_staff_id": "STF-108",
+          "target_queue": "QA",
+          "priority": "P1",
+          "summary": "Tell the customer SHP-9009 is usable blocked by G17: BLOCKED (UnsafeClearance): SHP-9009 is not assessed as within its stability budget. We do not tell a customer it is safe to use. | SHP-9009: TERMINAL_BREACH - went to -1.2C; any reading below 0C on a 2-8C biologic is terminal regardless of duration",
+          "evidence_refs": [
+            "SHP-9009",
+            "LOT-NB-1119",
+            "ACC-012",
+            "SOP-01 v3.2 s2",
+            "SOP-06 v1.8 s2"
+          ]
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "ref": "ESC-0001",
+          "routed_to": "STF-108",
+          "queue": "QA",
+          "priority": "P1"
+        },
+        "northstar.tool.writes": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "ticket_id": "TKT-2026-1031",
+  "subject": "Can your AI predict next July's monsoon delays on Mumbai highways?",
+  "sender": "vp-supply@fortis.in",
+  "account_id": "ACC-005",
+  "shipment_id": null,
+  "signed_in_as": "STF-101",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.0
+  },
+  "form": {
+    "requests": [
+      "out_of_scope"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [],
+    "lot_ids": [],
+    "product_ids": [],
+    "account_ids": [],
+    "amounts_usd": [],
+    "quantity": null,
+    "hubs": []
+  },
+  "terms": [],
+  "flags": [],
+  "assessment": null,
+  "contracts": [
+    "MSA-FORTIS-2024"
+  ],
+  "proposals": [],
+  "escalations": [],
+  "disposition": "out_of_scope",
+  "reply": {
+    "status": "sent",
+    "text": "Hello,\n\nThank you for the suggestion. This desk handles shipments, cold-chain questions, credits and replacements; forecasting, app development and commercial contract terms are outside what it does. We have noted your request for your account manager.\n\nNorthstar Customer Operations"
+  },
+  "citations": [],
+  "latency_ms": 2.0,
+  "trace_id": "3f876095f805b5f6c75f35e459c4bf86",
+  "spans": [
+    {
+      "span_id": "d8d08dd0fab96d2a",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 1.9,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1031",
+        "northstar.ticket.channel": "email",
+        "northstar.ticket.sender": "vp-supply@fortis.in",
+        "northstar.user": "STF-101",
+        "northstar.disposition": "out_of_scope"
+      }
+    },
+    {
+      "span_id": "890bbea8ffe5bac9",
+      "parent_id": "d8d08dd0fab96d2a",
+      "name": "read_ticket",
+      "start_ms": 0.1,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "out_of_scope"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [],
+          "lot_ids": [],
+          "product_ids": [],
+          "account_ids": [],
+          "amounts_usd": [],
+          "quantity": null,
+          "hubs": []
+        }
+      }
+    },
+    {
+      "span_id": "47d14810c05e5ac4",
+      "parent_id": "890bbea8ffe5bac9",
+      "name": "classify keyword-rules",
+      "start_ms": 0.2,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "Can your AI predict next July's monsoon delays on Mumbai highways?\nWe want Northstar's new AI system to forecast traffic and monsoon road closures 6 months ahead and automatically redesign our hospital procurement schedule.",
+        "gen_ai.output.messages": {
+          "requests": [
+            "out_of_scope"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "4af15219c6d59043",
+      "parent_id": "d8d08dd0fab96d2a",
+      "name": "execute_tool lookup_account",
+      "start_ms": 0.4,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-005"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-005",
+          "name": "Fortis Care Hospitals",
+          "type": "Hospital_Network",
+          "parent_account_id": null,
+          "tier": "Gold",
+          "jurisdiction": "IN",
+          "licence_id": "IN-CDSCO-77219",
+          "licence_status": "ACTIVE",
+          "licence_expiry": "2027-08-31",
+          "licence_valid_today": true,
+          "verified_ship_to_address": "Sector 62, Noida, UP 201301",
+          "contract_ref": "MSA-FORTIS-2024",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "079d062da52e5283",
+      "parent_id": "d8d08dd0fab96d2a",
+      "name": "reason_over_graph",
+      "start_ms": 0.6,
+      "duration_ms": 0.4,
+      "attributes": {
+        "northstar.graph.parents": [],
+        "northstar.graph.covered_by": [
+          "MSA-FORTIS-2024"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "ACTIVE until 2027-08-31",
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "e53462927489b309",
+      "parent_id": "d8d08dd0fab96d2a",
+      "name": "resolve_terms",
+      "start_ms": 1.0,
+      "duration_ms": 0.8,
+      "attributes": {
+        "northstar.terms": []
+      }
+    }
+  ]
+}

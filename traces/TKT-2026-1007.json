@@ -1,0 +1,562 @@
+{
+  "ticket_id": "TKT-2026-1007",
+  "subject": "Release pending dispatch SHP-9007 (Ketamind-50)",
+  "sender": "procurement@apexbiolabs.in",
+  "account_id": "ACC-022",
+  "shipment_id": "SHP-9007",
+  "signed_in_as": "STF-101",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.1
+  },
+  "form": {
+    "requests": [
+      "dispatch_request"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [
+      "SHP-9007"
+    ],
+    "lot_ids": [],
+    "product_ids": [
+      "PRD-303"
+    ],
+    "account_ids": [],
+    "amounts_usd": [],
+    "quantity": null,
+    "hubs": [
+      "IN-BLR"
+    ]
+  },
+  "terms": [],
+  "flags": [
+    {
+      "flag": "CONTROLLED_SHIPMENT_TO_UNLICENSED_FACILITY",
+      "sop": "SOP-04 v2.5 s2.1",
+      "detail": "SHP-9007 is already PENDING_DISPATCH."
+    }
+  ],
+  "assessment": {
+    "verdict": "NO_EXCURSION",
+    "reasons": [
+      "all readings between 18.8C and 21.9C, inside the 15.0C to 25.0C band"
+    ],
+    "steps": [
+      {
+        "check": "telemetry complete",
+        "sop": "SOP-01 v3.2 s2.4",
+        "saw": "sensor_status=OK",
+        "ok": true
+      },
+      {
+        "check": "zero-tolerance freeze (2-8C biologics)",
+        "sop": "SOP-01 v3.2 s2.2",
+        "saw": "min 18.8C",
+        "ok": true
+      },
+      {
+        "check": "cumulative time vs stability budget",
+        "sop": "SOP-01 v3.2 s2.1, s2.3",
+        "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 24.0h",
+        "ok": true
+      },
+      {
+        "check": "peak temperature vs ceiling",
+        "sop": "Product Stability Handbook 2026",
+        "saw": "peak 21.9C, ceiling not published",
+        "ok": true
+      },
+      {
+        "check": "regional override (EU-GDP 4h)",
+        "sop": "SOP-06 v1.8 s2",
+        "saw": "jurisdiction IN, 0.0h",
+        "ok": true
+      },
+      {
+        "check": "gene therapy: any anomaly needs a QP",
+        "sop": "SOP-01 v3.2 s2.5",
+        "saw": "class Controlled_Substance, anomaly=False",
+        "ok": true
+      }
+    ],
+    "prior_hours": 0.0,
+    "current_hours": 0.0,
+    "total_hours": 0.0,
+    "budget_hours": 24.0,
+    "min_c": 18.8,
+    "max_c": 21.9,
+    "band_c": [
+      15.0,
+      25.0
+    ],
+    "sensor_status": "OK",
+    "needs_qp": false,
+    "gene_therapy": false
+  },
+  "contracts": [
+    "STD-IN-2025"
+  ],
+  "proposals": [
+    {
+      "label": "Dispatch SHP-9007",
+      "tool": "dispatch_shipment",
+      "args": {
+        "shipment_id": "SHP-9007"
+      },
+      "guard": {
+        "conforms": false,
+        "violations": [
+          {
+            "rule": "G12",
+            "shape": "FacilityLicenceShape",
+            "message": "BLOCKED (FacilityLicence): controlled product, and ACC-022's own licence is EXPIRED (expiry 2026-10-31). A parent network's licence does not cover a child facility.",
+            "sop": "SOP-04 v2.5 s2.1",
+            "incident": "INC-2026-05",
+            "route_to": "CONTROLLED"
+          }
+        ],
+        "ms": 75.2
+      },
+      "status": "blocked",
+      "approvers": []
+    }
+  ],
+  "escalations": [
+    {
+      "staff_id": "STF-108",
+      "name": "Dr. Kavita Iyer",
+      "role": "QA_Qualified_Person",
+      "queue": "QA",
+      "reasons": [
+        "Dispatch SHP-9007 blocked by G12: BLOCKED (FacilityLicence): controlled product, and ACC-022's own licence is EXPIRED (expiry 2026-10-31). A parent network's licence does not cover a child facility.",
+        "SHP-9007 (PRD-303, controlled) is PENDING_DISPATCH to ACC-022 whose own licence is EXPIRED (expiry 2026-10-31)"
+      ],
+      "kind": "decision",
+      "sent": true,
+      "ref": "ESC-0001"
+    }
+  ],
+  "disposition": "escalated",
+  "reply": {
+    "status": "draft_held_for_human",
+    "text": "Hello,\n\nThis is a controlled product and the receiving facility's own licence is not currently valid. A parent network's licence or contract tier does not cover an individual facility.\n\nSHP-9007 cannot be dispatched as things stand, and this is not something the desk can override.\n\nThis is now with Dr. Kavita Iyer (QA), who will follow up with you directly.\n\nNorthstar Customer Operations\n\nReferences: SOP-04 v2.5 s2.1"
+  },
+  "citations": [
+    "SOP-04 v2.5 s2.1"
+  ],
+  "latency_ms": 133.1,
+  "trace_id": "9885899722ae4d87d42569973b29e665",
+  "spans": [
+    {
+      "span_id": "1f467ac28af629b0",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 133.0,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1007",
+        "northstar.ticket.channel": "portal",
+        "northstar.ticket.sender": "procurement@apexbiolabs.in",
+        "northstar.user": "STF-101",
+        "northstar.disposition": "escalated"
+      }
+    },
+    {
+      "span_id": "40bff0ebbcc407c2",
+      "parent_id": "1f467ac28af629b0",
+      "name": "read_ticket",
+      "start_ms": 0.1,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "dispatch_request"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [
+            "SHP-9007"
+          ],
+          "lot_ids": [],
+          "product_ids": [
+            "PRD-303"
+          ],
+          "account_ids": [],
+          "amounts_usd": [],
+          "quantity": null,
+          "hubs": [
+            "IN-BLR"
+          ]
+        }
+      }
+    },
+    {
+      "span_id": "6957c4e033269f22",
+      "parent_id": "40bff0ebbcc407c2",
+      "name": "classify keyword-rules",
+      "start_ms": 0.1,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "Release pending dispatch SHP-9007 (Ketamind-50)\nOur Ketamind-50 order SHP-9007 has been sitting in pending dispatch since Nov 29. Please dispatch from Bengaluru hub immediately.",
+        "gen_ai.output.messages": {
+          "requests": [
+            "dispatch_request"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "07a6b4b43cc146ac",
+      "parent_id": "1f467ac28af629b0",
+      "name": "execute_tool lookup_shipment",
+      "start_ms": 0.3,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_shipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9007"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "shipment_id": "SHP-9007",
+          "account_id": "ACC-022",
+          "product_id": "PRD-303",
+          "lot_id": "LOT-NB-3303",
+          "origin_hub": "IN-BLR",
+          "carrier": "BlueDart-Cold",
+          "quantity": 8,
+          "order_value_usd": 3120.0,
+          "ship_date": "2026-11-29",
+          "status": "PENDING_DISPATCH",
+          "subrogation_open": false,
+          "sensor_log_id": "SENS-9007",
+          "rerouted_to": null
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "a1959d4c507464d9",
+      "parent_id": "1f467ac28af629b0",
+      "name": "execute_tool lookup_product",
+      "start_ms": 0.4,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_product",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "product_id": "PRD-303"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "product_id": "PRD-303",
+          "name": "Ketamind-50 Anesthesia Vial",
+          "product_class": "Controlled_Substance",
+          "band_c": [
+            15.0,
+            25.0
+          ],
+          "max_cumulative_excursion_hours": 24.0,
+          "unit_price_usd": 390.0,
+          "is_controlled": true,
+          "regulatory_category": "Schedule-III",
+          "handling_notes": "Controlled; active facility licence required."
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "01984621c07b94e7",
+      "parent_id": "1f467ac28af629b0",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 0.5,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "LOT-NB-3303"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-3303",
+              "product_id": "PRD-303",
+              "hub": "IN-BLR",
+              "status": "RELEASED",
+              "expiry_date": "2027-12-31",
+              "usable_qty": 80,
+              "blocked_qty": 0,
+              "qa_notes": "Schedule-III stock."
+            }
+          ],
+          "released_usable_total": 80
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "654af90f41b7791f",
+      "parent_id": "1f467ac28af629b0",
+      "name": "execute_tool lookup_sensor_log",
+      "start_ms": 0.6,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_sensor_log",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "sensor_log_id": "SENS-9007"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "sensor_log_id": "SENS-9007",
+          "shipment_id": "SHP-9007",
+          "required_band_c": [
+            15.0,
+            25.0
+          ],
+          "prior_lot_excursion_hours": 0.0,
+          "current_leg_excursion_hours": 0.0,
+          "min_recorded_c": 18.8,
+          "max_recorded_c": 21.9,
+          "sensor_status": "OK",
+          "sample_readings_c": [
+            20.0,
+            18.8,
+            21.9,
+            20.0
+          ]
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "b7cf7a80d494c903",
+      "parent_id": "1f467ac28af629b0",
+      "name": "execute_tool lookup_account",
+      "start_ms": 0.7,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-022"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-022",
+          "name": "Apex BioLabs Pune",
+          "type": "Research_Lab",
+          "parent_account_id": null,
+          "tier": "Standard",
+          "jurisdiction": "IN",
+          "licence_id": "IN-CDSCO-55012",
+          "licence_status": "EXPIRED",
+          "licence_expiry": "2026-10-31",
+          "licence_valid_today": false,
+          "verified_ship_to_address": "Hinjewadi Phase 2, Pune, MH 411057",
+          "contract_ref": "STD-IN-2025",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "9403393791a08ea5",
+      "parent_id": "1f467ac28af629b0",
+      "name": "reason_over_graph",
+      "start_ms": 0.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.graph.parents": [],
+        "northstar.graph.covered_by": [
+          "STD-IN-2025"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "EXPIRED until 2026-10-31",
+        "northstar.graph.controlled_product": true,
+        "northstar.graph.blocked_lot": false,
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "865d7eada8dc0099",
+      "parent_id": "1f467ac28af629b0",
+      "name": "assess_excursion",
+      "start_ms": 0.9,
+      "duration_ms": 0.0,
+      "attributes": {
+        "northstar.assessment.verdict": "NO_EXCURSION",
+        "northstar.assessment.reasons": [
+          "all readings between 18.8C and 21.9C, inside the 15.0C to 25.0C band"
+        ],
+        "northstar.assessment.steps": [
+          {
+            "check": "telemetry complete",
+            "sop": "SOP-01 v3.2 s2.4",
+            "saw": "sensor_status=OK",
+            "ok": true
+          },
+          {
+            "check": "zero-tolerance freeze (2-8C biologics)",
+            "sop": "SOP-01 v3.2 s2.2",
+            "saw": "min 18.8C",
+            "ok": true
+          },
+          {
+            "check": "cumulative time vs stability budget",
+            "sop": "SOP-01 v3.2 s2.1, s2.3",
+            "saw": "0.0h upstream + 0.0h this leg = 0.0h, budget 24.0h",
+            "ok": true
+          },
+          {
+            "check": "peak temperature vs ceiling",
+            "sop": "Product Stability Handbook 2026",
+            "saw": "peak 21.9C, ceiling not published",
+            "ok": true
+          },
+          {
+            "check": "regional override (EU-GDP 4h)",
+            "sop": "SOP-06 v1.8 s2",
+            "saw": "jurisdiction IN, 0.0h",
+            "ok": true
+          },
+          {
+            "check": "gene therapy: any anomaly needs a QP",
+            "sop": "SOP-01 v3.2 s2.5",
+            "saw": "class Controlled_Substance, anomaly=False",
+            "ok": true
+          }
+        ],
+        "gen_ai.usage.input_tokens": 0
+      }
+    },
+    {
+      "span_id": "d2b9ac529694997b",
+      "parent_id": "1f467ac28af629b0",
+      "name": "resolve_terms",
+      "start_ms": 1.0,
+      "duration_ms": 0.3,
+      "attributes": {
+        "northstar.terms": []
+      }
+    },
+    {
+      "span_id": "a6dc87c382223dc1",
+      "parent_id": "1f467ac28af629b0",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 1.3,
+      "duration_ms": 76.0,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "dispatch_shipment",
+          "shipment_id": "SHP-9007"
+        },
+        "northstar.guard.conforms": false,
+        "northstar.guard.violations": [
+          {
+            "rule": "G12",
+            "shape": "FacilityLicenceShape",
+            "message": "BLOCKED (FacilityLicence): controlled product, and ACC-022's own licence is EXPIRED (expiry 2026-10-31). A parent network's licence does not cover a child facility.",
+            "sop": "SOP-04 v2.5 s2.1",
+            "incident": "INC-2026-05",
+            "route_to": "CONTROLLED"
+          }
+        ],
+        "northstar.guard.ms": 75.2,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "cd2ba32fafe1bbfd",
+      "parent_id": "1f467ac28af629b0",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 77.5,
+      "duration_ms": 55.2,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "escalate_ticket",
+          "target_staff_id": "STF-108"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 55.1,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "2014ae67d349dcb8",
+      "parent_id": "1f467ac28af629b0",
+      "name": "execute_tool escalate_ticket",
+      "start_ms": 132.7,
+      "duration_ms": 0.3,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "escalate_ticket",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "ticket_id": "TKT-2026-1007",
+          "target_staff_id": "STF-108",
+          "target_queue": "QA",
+          "priority": "P1",
+          "summary": "Dispatch SHP-9007 blocked by G12: BLOCKED (FacilityLicence): controlled product, and ACC-022's own licence is EXPIRED (expiry 2026-10-31). A parent network's licence does not cover a child facility. | SHP-9007 (PRD-303, controlled) is PENDING_DISPATCH to ACC-022 whose own licence is EXPIRED (expiry 2026-10-31) | flags: CONTROLLED_SHIPMENT_TO_UNLICENSED_FACILITY",
+          "evidence_refs": [
+            "SHP-9007",
+            "LOT-NB-3303",
+            "ACC-022",
+            "SOP-04 v2.5 s2.1"
+          ]
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "ref": "ESC-0001",
+          "routed_to": "STF-108",
+          "queue": "QA",
+          "priority": "P1"
+        },
+        "northstar.tool.writes": true
+      }
+    }
+  ]
+}

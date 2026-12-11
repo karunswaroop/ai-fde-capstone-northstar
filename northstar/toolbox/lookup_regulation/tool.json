@@ -1,0 +1,37 @@
+{
+  "name": "lookup_regulation",
+  "title": "Look up a regional regulation",
+  "category": "read",
+  "description": "Regulatory summary for a jurisdiction: authority, controlled-substance rule, excursion rule, record retention years.",
+  "writes": false,
+  "version": "0.1.0",
+  "services": [],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "jurisdiction": {
+        "type": "string",
+        "enum": [
+          "US",
+          "EU",
+          "IN"
+        ]
+      }
+    },
+    "required": [
+      "jurisdiction"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "jurisdiction": "EU"
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "previewFirst": false
+  },
+  "policy": {
+    "timeout_s": 30,
+    "retries": 2
+  }
+}

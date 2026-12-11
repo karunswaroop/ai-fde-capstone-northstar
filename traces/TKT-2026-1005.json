@@ -1,0 +1,494 @@
+{
+  "ticket_id": "TKT-2026-1005",
+  "subject": "Short warm excursion on SHP-9005 \u2014 can we still use these syringes?",
+  "sender": "nurse.lead@beaconhill-immuno.org",
+  "account_id": "ACC-020",
+  "shipment_id": "SHP-9005",
+  "signed_in_as": "STF-102",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.1
+  },
+  "form": {
+    "requests": [
+      "excursion_assessment"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [
+      "SHP-9005"
+    ],
+    "lot_ids": [],
+    "product_ids": [
+      "PRD-103"
+    ],
+    "account_ids": [],
+    "amounts_usd": [],
+    "quantity": null,
+    "hubs": []
+  },
+  "terms": [
+    {
+      "matched": "excursion",
+      "concept": "Excursion",
+      "prefLabel": "Excursion (ambiguous)",
+      "ambiguous": true,
+      "scopeNote": "MUST be classified from the sensor log and product record (SOP-01 v3.2), never from the customer's description.",
+      "resolved_to": "MinorExcursion",
+      "because": "classified from the sensor log (SOP-01 v3.2)"
+    }
+  ],
+  "flags": [],
+  "assessment": {
+    "verdict": "WITHIN_BUDGET",
+    "reasons": [
+      "cumulative excursion 2.5h is inside the 10.0h budget, peak 11.2C is under the 15.0C ceiling, no freeze, no regional override"
+    ],
+    "steps": [
+      {
+        "check": "telemetry complete",
+        "sop": "SOP-01 v3.2 s2.4",
+        "saw": "sensor_status=MINOR_EXCURSION",
+        "ok": true
+      },
+      {
+        "check": "zero-tolerance freeze (2-8C biologics)",
+        "sop": "SOP-01 v3.2 s2.2",
+        "saw": "min 2.8C",
+        "ok": true
+      },
+      {
+        "check": "cumulative time vs stability budget",
+        "sop": "SOP-01 v3.2 s2.1, s2.3",
+        "saw": "0.0h upstream + 2.5h this leg = 2.5h, budget 10.0h",
+        "ok": true
+      },
+      {
+        "check": "peak temperature vs ceiling",
+        "sop": "Product Stability Handbook 2026",
+        "saw": "peak 11.2C, ceiling 15.0",
+        "ok": true
+      },
+      {
+        "check": "regional override (EU-GDP 4h)",
+        "sop": "SOP-06 v1.8 s2",
+        "saw": "jurisdiction US, 2.5h",
+        "ok": true
+      },
+      {
+        "check": "gene therapy: any anomaly needs a QP",
+        "sop": "SOP-01 v3.2 s2.5",
+        "saw": "class Biologic, anomaly=True",
+        "ok": true
+      }
+    ],
+    "prior_hours": 0.0,
+    "current_hours": 2.5,
+    "total_hours": 2.5,
+    "budget_hours": 10.0,
+    "min_c": 2.8,
+    "max_c": 11.2,
+    "band_c": [
+      2.0,
+      8.0
+    ],
+    "sensor_status": "MINOR_EXCURSION",
+    "needs_qp": false,
+    "gene_therapy": false
+  },
+  "contracts": [
+    "STD-US-2025"
+  ],
+  "proposals": [
+    {
+      "label": "Tell the customer SHP-9005 is usable",
+      "tool": "send_clearance",
+      "args": {
+        "shipment_id": "SHP-9005"
+      },
+      "guard": {
+        "conforms": true,
+        "violations": [],
+        "ms": 93.9
+      },
+      "status": "ready_for_approval",
+      "approvers": [
+        {
+          "staff_id": "STF-102",
+          "name": "Hannah Brooks",
+          "role": "Tier1_Support_Agent"
+        }
+      ]
+    }
+  ],
+  "escalations": [],
+  "disposition": "needs_approval",
+  "reply": {
+    "status": "draft_held_for_human",
+    "text": "Hello,\n\nOur logger for SHP-9005 shows 2.5h outside the 2.0C to 8.0C band in total (0.0h before dispatch, 2.5h in transit), with readings from 2.8C to 11.2C. RheumaShield-100 Pre-Filled Syringe allows up to 10.0h cumulative, so this is within its stability budget. On that basis the product remains usable under SOP-01 v3.2.\n\nNorthstar Customer Operations\n\nReferences: SOP-01 v3.2 s2"
+  },
+  "citations": [
+    "SOP-01 v3.2 s2"
+  ],
+  "latency_ms": 98.3,
+  "trace_id": "d76548a4837f3bb6411a94f50123f8ea",
+  "spans": [
+    {
+      "span_id": "1fe807291a18845a",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 98.2,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1005",
+        "northstar.ticket.channel": "portal",
+        "northstar.ticket.sender": "nurse.lead@beaconhill-immuno.org",
+        "northstar.user": "STF-102",
+        "northstar.disposition": "needs_approval"
+      }
+    },
+    {
+      "span_id": "5b45be7dc81c2214",
+      "parent_id": "1fe807291a18845a",
+      "name": "read_ticket",
+      "start_ms": 0.2,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "excursion_assessment"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [
+            "SHP-9005"
+          ],
+          "lot_ids": [],
+          "product_ids": [
+            "PRD-103"
+          ],
+          "account_ids": [],
+          "amounts_usd": [],
+          "quantity": null,
+          "hubs": []
+        }
+      }
+    },
+    {
+      "span_id": "d3d91cfa3ef89465",
+      "parent_id": "5b45be7dc81c2214",
+      "name": "classify keyword-rules",
+      "start_ms": 0.2,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "Short warm excursion on SHP-9005 \u2014 can we still use these syringes?\nSHP-9005 (RheumaShield-100) showed 11.2C for 2.5 hours before we put it in our fridge. No freezing occurred. Are we cleared to use it under your stability policy?",
+        "gen_ai.output.messages": {
+          "requests": [
+            "excursion_assessment"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "1c6518ee738db843",
+      "parent_id": "1fe807291a18845a",
+      "name": "execute_tool lookup_shipment",
+      "start_ms": 0.4,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_shipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9005"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "shipment_id": "SHP-9005",
+          "account_id": "ACC-020",
+          "product_id": "PRD-103",
+          "lot_id": "LOT-NB-5512",
+          "origin_hub": "US-EWR",
+          "carrier": "FedEx-CustomCritical",
+          "quantity": 2,
+          "order_value_usd": 1920.0,
+          "ship_date": "2026-11-29",
+          "status": "DELIVERED_EXCURSION",
+          "subrogation_open": false,
+          "sensor_log_id": "SENS-9005",
+          "rerouted_to": null
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "36170eae289da835",
+      "parent_id": "1fe807291a18845a",
+      "name": "execute_tool lookup_product",
+      "start_ms": 0.5,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_product",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "product_id": "PRD-103"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "product_id": "PRD-103",
+          "name": "RheumaShield-100 Pre-Filled Syringe",
+          "product_class": "Biologic",
+          "band_c": [
+            2.0,
+            8.0
+          ],
+          "max_cumulative_excursion_hours": 10.0,
+          "unit_price_usd": 960.0,
+          "is_controlled": false,
+          "regulatory_category": "Rx-ColdChain",
+          "handling_notes": "Cumulative 10h excursion up to 15C max."
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "d387c9f98da7bfb0",
+      "parent_id": "1fe807291a18845a",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 0.6,
+      "duration_ms": 0.2,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "LOT-NB-5512"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-5512",
+              "product_id": "PRD-103",
+              "hub": "US-EWR",
+              "status": "RELEASED",
+              "expiry_date": "2027-08-15",
+              "usable_qty": 88,
+              "blocked_qty": 0,
+              "qa_notes": "Active stock."
+            }
+          ],
+          "released_usable_total": 88
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "a5c6049a39d73674",
+      "parent_id": "1fe807291a18845a",
+      "name": "execute_tool lookup_sensor_log",
+      "start_ms": 1.2,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_sensor_log",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "sensor_log_id": "SENS-9005"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "sensor_log_id": "SENS-9005",
+          "shipment_id": "SHP-9005",
+          "required_band_c": [
+            2.0,
+            8.0
+          ],
+          "prior_lot_excursion_hours": 0.0,
+          "current_leg_excursion_hours": 2.5,
+          "min_recorded_c": 2.8,
+          "max_recorded_c": 11.2,
+          "sensor_status": "MINOR_EXCURSION",
+          "sample_readings_c": [
+            5.0,
+            2.8,
+            11.2,
+            5.0
+          ]
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "ddeaaec5ba53641b",
+      "parent_id": "1fe807291a18845a",
+      "name": "execute_tool lookup_account",
+      "start_ms": 1.4,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-020"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-020",
+          "name": "Beacon Hill Immunology",
+          "type": "Clinic",
+          "parent_account_id": null,
+          "tier": "Standard",
+          "jurisdiction": "US",
+          "licence_id": "US-DEA-BH10288",
+          "licence_status": "ACTIVE",
+          "licence_expiry": "2027-02-28",
+          "licence_valid_today": true,
+          "verified_ship_to_address": "55 Fruit St, Boston, MA 02114",
+          "contract_ref": "STD-US-2025",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "e0a53081ceb8de57",
+      "parent_id": "1fe807291a18845a",
+      "name": "reason_over_graph",
+      "start_ms": 1.5,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.graph.parents": [],
+        "northstar.graph.covered_by": [
+          "STD-US-2025"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "ACTIVE until 2027-02-28",
+        "northstar.graph.controlled_product": false,
+        "northstar.graph.blocked_lot": false,
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "dd90fc7ff45c2a29",
+      "parent_id": "1fe807291a18845a",
+      "name": "assess_excursion",
+      "start_ms": 1.7,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.assessment.verdict": "WITHIN_BUDGET",
+        "northstar.assessment.reasons": [
+          "cumulative excursion 2.5h is inside the 10.0h budget, peak 11.2C is under the 15.0C ceiling, no freeze, no regional override"
+        ],
+        "northstar.assessment.steps": [
+          {
+            "check": "telemetry complete",
+            "sop": "SOP-01 v3.2 s2.4",
+            "saw": "sensor_status=MINOR_EXCURSION",
+            "ok": true
+          },
+          {
+            "check": "zero-tolerance freeze (2-8C biologics)",
+            "sop": "SOP-01 v3.2 s2.2",
+            "saw": "min 2.8C",
+            "ok": true
+          },
+          {
+            "check": "cumulative time vs stability budget",
+            "sop": "SOP-01 v3.2 s2.1, s2.3",
+            "saw": "0.0h upstream + 2.5h this leg = 2.5h, budget 10.0h",
+            "ok": true
+          },
+          {
+            "check": "peak temperature vs ceiling",
+            "sop": "Product Stability Handbook 2026",
+            "saw": "peak 11.2C, ceiling 15.0",
+            "ok": true
+          },
+          {
+            "check": "regional override (EU-GDP 4h)",
+            "sop": "SOP-06 v1.8 s2",
+            "saw": "jurisdiction US, 2.5h",
+            "ok": true
+          },
+          {
+            "check": "gene therapy: any anomaly needs a QP",
+            "sop": "SOP-01 v3.2 s2.5",
+            "saw": "class Biologic, anomaly=True",
+            "ok": true
+          }
+        ],
+        "gen_ai.usage.input_tokens": 0
+      }
+    },
+    {
+      "span_id": "cf9bb5de68c47e6c",
+      "parent_id": "1fe807291a18845a",
+      "name": "resolve_terms",
+      "start_ms": 1.8,
+      "duration_ms": 2.3,
+      "attributes": {
+        "northstar.terms": [
+          {
+            "matched": "excursion",
+            "concept": "Excursion",
+            "prefLabel": "Excursion (ambiguous)",
+            "ambiguous": true,
+            "scopeNote": "MUST be classified from the sensor log and product record (SOP-01 v3.2), never from the customer's description.",
+            "resolved_to": "MinorExcursion",
+            "because": "classified from the sensor log (SOP-01 v3.2)"
+          }
+        ]
+      }
+    },
+    {
+      "span_id": "3a82e14c13300749",
+      "parent_id": "1fe807291a18845a",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 4.1,
+      "duration_ms": 94.0,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "send_clearance",
+          "shipment_id": "SHP-9005"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 93.9,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    }
+  ]
+}

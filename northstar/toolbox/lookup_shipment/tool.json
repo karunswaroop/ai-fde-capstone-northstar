@@ -1,0 +1,36 @@
+{
+  "name": "lookup_shipment",
+  "title": "Look up a shipment",
+  "category": "read",
+  "description": "Shipment header: account, product, lot, origin hub, carrier, quantity, value, status, whether a carrier subrogation claim is open, and the id of its temperature log. Start here for anything that mentions a SHP- id.",
+  "writes": false,
+  "version": "0.1.0",
+  "services": [
+    "lookup_shipment"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "shipment_id": {
+        "type": "string",
+        "pattern": "^SHP-[A-Z0-9-]+$",
+        "description": "e.g. SHP-9001"
+      }
+    },
+    "required": [
+      "shipment_id"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "shipment_id": "SHP-9012"
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "previewFirst": false
+  },
+  "policy": {
+    "timeout_s": 30,
+    "retries": 2
+  }
+}

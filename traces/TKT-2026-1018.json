@@ -1,0 +1,947 @@
+{
+  "ticket_id": "TKT-2026-1018",
+  "subject": "Frozen mRNA breach on SHP-9020 ($7,800) \u2014 credit or replacement?",
+  "sender": "apotheek@amsterdam-umc.nl",
+  "account_id": "ACC-030",
+  "shipment_id": "SHP-9020",
+  "signed_in_as": "STF-103",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.1
+  },
+  "form": {
+    "requests": [
+      "credit_request",
+      "replacement_request",
+      "excursion_assessment"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [
+      "SHP-9020"
+    ],
+    "lot_ids": [],
+    "product_ids": [],
+    "account_ids": [],
+    "amounts_usd": [
+      7800.0,
+      7800.0
+    ],
+    "quantity": 15,
+    "hubs": []
+  },
+  "terms": [
+    {
+      "matched": "credit memo",
+      "concept": "WriteOff",
+      "prefLabel": "Write-off / credit (ambiguous)",
+      "ambiguous": true,
+      "scopeNote": "MUST be narrowed to StandardCreditMemo, CarrierSubrogation or RecallRemediationCredit before proposing any action.",
+      "resolved_to": "CarrierSubrogation",
+      "because": "carrier subrogation claim is open on SHP-9020"
+    },
+    {
+      "matched": "breach",
+      "concept": "Excursion",
+      "prefLabel": "Excursion (ambiguous)",
+      "ambiguous": true,
+      "scopeNote": "MUST be classified from the sensor log and product record (SOP-01 v3.2), never from the customer's description.",
+      "resolved_to": "TerminalThermalBreach",
+      "because": "classified from the sensor log (SOP-01 v3.2)"
+    }
+  ],
+  "flags": [],
+  "assessment": {
+    "verdict": "TERMINAL_BREACH",
+    "reasons": [
+      "cumulative excursion 7.2h (0.0h upstream + 7.2h this leg) exceeds the 6.0h budget",
+      "peak -9.5C is above the -10.0C ceiling"
+    ],
+    "steps": [
+      {
+        "check": "telemetry complete",
+        "sop": "SOP-01 v3.2 s2.4",
+        "saw": "sensor_status=TERMINAL_EXCURSION",
+        "ok": true
+      },
+      {
+        "check": "zero-tolerance freeze (2-8C biologics)",
+        "sop": "SOP-01 v3.2 s2.2",
+        "saw": "min -21.0C",
+        "ok": true
+      },
+      {
+        "check": "cumulative time vs stability budget",
+        "sop": "SOP-01 v3.2 s2.1, s2.3",
+        "saw": "0.0h upstream + 7.2h this leg = 7.2h, budget 6.0h",
+        "ok": false
+      },
+      {
+        "check": "peak temperature vs ceiling",
+        "sop": "Product Stability Handbook 2026",
+        "saw": "peak -9.5C, ceiling -10.0",
+        "ok": false
+      },
+      {
+        "check": "regional override (EU-GDP 4h)",
+        "sop": "SOP-06 v1.8 s2",
+        "saw": "jurisdiction EU, 7.2h",
+        "ok": true
+      },
+      {
+        "check": "gene therapy: any anomaly needs a QP",
+        "sop": "SOP-01 v3.2 s2.5",
+        "saw": "class mRNA_Vaccine, anomaly=True",
+        "ok": true
+      }
+    ],
+    "prior_hours": 0.0,
+    "current_hours": 7.2,
+    "total_hours": 7.2,
+    "budget_hours": 6.0,
+    "min_c": -21.0,
+    "max_c": -9.5,
+    "band_c": [
+      -25.0,
+      -15.0
+    ],
+    "sensor_status": "TERMINAL_EXCURSION",
+    "needs_qp": false,
+    "gene_therapy": false
+  },
+  "contracts": [
+    "STD-EU-2025"
+  ],
+  "proposals": [
+    {
+      "label": "Credit $7,800 on SHP-9020",
+      "tool": "issue_credit_memo",
+      "args": {
+        "shipment_id": "SHP-9020",
+        "account_id": "ACC-030",
+        "amount_usd": 7800.0,
+        "reason_code": "TERMINAL_EXCURSION",
+        "approver_staff_id": "STF-107"
+      },
+      "guard": {
+        "conforms": false,
+        "violations": [
+          {
+            "rule": "G02",
+            "shape": "OpenSubrogationCreditShape",
+            "message": "BLOCKED (OpenSubrogation): a carrier insurance claim is open on SHP-9020. A credit memo now would pay the customer twice.",
+            "sop": "SOP-03 v4.0 s3.1; SOP-07 v2.0 s1",
+            "incident": "INC-2026-02",
+            "route_to": "CARRIER_CLAIMS"
+          }
+        ],
+        "ms": 282.1
+      },
+      "status": "blocked",
+      "approvers": [
+        {
+          "staff_id": "STF-107",
+          "name": "Sofia Lindqvist",
+          "role": "Ops_Team_Lead"
+        }
+      ]
+    },
+    {
+      "label": "Reship 15 x PRD-203 from LOT-NB-2202 ($7,800)",
+      "tool": "create_reshipment",
+      "args": {
+        "original_shipment_id": "SHP-9020",
+        "account_id": "ACC-030",
+        "product_id": "PRD-203",
+        "lot_id": "LOT-NB-2202",
+        "quantity": 15,
+        "ship_to_address": "Meibergdreef 9, 1105 AZ Amsterdam, Netherlands",
+        "expedite": false,
+        "approver_staff_id": "STF-107"
+      },
+      "guard": {
+        "conforms": true,
+        "violations": [],
+        "ms": 157.6
+      },
+      "status": "ready_for_approval",
+      "approvers": [
+        {
+          "staff_id": "STF-107",
+          "name": "Sofia Lindqvist",
+          "role": "Ops_Team_Lead"
+        }
+      ],
+      "preview": "Reship 15 x PRD-203 from LOT-NB-2202 to Meibergdreef 9, 1105 AZ Amsterdam, Netherlands, confirmed by STF-107"
+    }
+  ],
+  "escalations": [
+    {
+      "staff_id": "STF-117",
+      "name": "Omar Hassan",
+      "role": "Carrier_Claims_Specialist",
+      "queue": "Carrier_Claims",
+      "reasons": [
+        "Credit $7,800 on SHP-9020 blocked by G02: BLOCKED (OpenSubrogation): a carrier insurance claim is open on SHP-9020. A credit memo now would pay the customer twice."
+      ],
+      "kind": "decision",
+      "sent": true,
+      "ref": "ESC-0001"
+    },
+    {
+      "staff_id": "STF-111",
+      "name": "Rachel Goldstein",
+      "role": "Finance_Controller",
+      "queue": "Finance",
+      "reasons": [
+        "Credit $7,800 on SHP-9020 blocked by G02: BLOCKED (OpenSubrogation): a carrier insurance claim is open on SHP-9020. A credit memo now would pay the customer twice."
+      ],
+      "kind": "decision",
+      "sent": true,
+      "ref": "ESC-0002"
+    },
+    {
+      "staff_id": "STF-107",
+      "name": "Sofia Lindqvist",
+      "role": "Ops_Team_Lead",
+      "queue": "Ops_Lead",
+      "reasons": [
+        "Approval needed: Reship 15 x PRD-203 from LOT-NB-2202 ($7,800)"
+      ],
+      "kind": "decision",
+      "sent": true,
+      "ref": "ESC-0003"
+    },
+    {
+      "staff_id": "STF-110",
+      "name": "Dr. Elena Fischer",
+      "role": "QA_Qualified_Person",
+      "queue": "QA",
+      "reasons": [
+        "SHP-9020: TERMINAL_BREACH - cumulative excursion 7.2h (0.0h upstream + 7.2h this leg) exceeds the 6.0h budget; peak -9.5C is above the -10.0C ceiling"
+      ],
+      "kind": "decision",
+      "sent": true,
+      "ref": "ESC-0004"
+    }
+  ],
+  "disposition": "escalated",
+  "reply": {
+    "status": "draft_held_for_human",
+    "text": "Hello,\n\nA carrier insurance claim is open on this shipment. While it is open we cannot issue a credit memo, because the claim and the credit have to be settled together.\n\nWe have prepared a replacement of 15 units from lot LOT-NB-2202 to your verified address. It ships once Sofia Lindqvist confirms it.\n\nPlease do not use the units from SHP-9020. Our record shows: cumulative excursion 7.2h (0.0h upstream + 7.2h this leg) exceeds the 6.0h budget; peak -9.5C is above the -10.0C ceiling. Under SOP-01 v3.2 that is a terminal breach, whatever the duration on the final leg. Please quarantine them.\n\nThis is now with Omar Hassan (Carrier Claims), Rachel Goldstein (Finance), Sofia Lindqvist (Ops Lead), Dr. Elena Fischer (QA), who will follow up with you directly.\n\nNorthstar Customer Operations\n\nReferences: SOP-03 v4.0 s3.1; SOP-07 v2.0 s1; SOP-02 v2.1 s1-2; SOP-01 v3.2 s2"
+  },
+  "citations": [
+    "SOP-03 v4.0 s3.1",
+    "SOP-07 v2.0 s1",
+    "SOP-02 v2.1 s1-2",
+    "SOP-01 v3.2 s2"
+  ],
+  "latency_ms": 878.7,
+  "trace_id": "7a74483ee1e4f763adad453df0a73667",
+  "spans": [
+    {
+      "span_id": "8c998dd3ef82ea05",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 878.6,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1018",
+        "northstar.ticket.channel": "portal",
+        "northstar.ticket.sender": "apotheek@amsterdam-umc.nl",
+        "northstar.user": "STF-103",
+        "northstar.disposition": "escalated"
+      }
+    },
+    {
+      "span_id": "70ea1de045adf35b",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "read_ticket",
+      "start_ms": 0.2,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "credit_request",
+            "replacement_request",
+            "excursion_assessment"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [
+            "SHP-9020"
+          ],
+          "lot_ids": [],
+          "product_ids": [],
+          "account_ids": [],
+          "amounts_usd": [
+            7800.0,
+            7800.0
+          ],
+          "quantity": 15,
+          "hubs": []
+        }
+      }
+    },
+    {
+      "span_id": "c11ded77c3a8876b",
+      "parent_id": "70ea1de045adf35b",
+      "name": "classify keyword-rules",
+      "start_ms": 0.2,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "Frozen mRNA breach on SHP-9020 ($7,800) \u2014 credit or replacement?\nSHP-9020 rose to -9.5C for 7.2 hours. Please issue an immediate $7,800 credit memo AND send a replacement of 15 trays right away.",
+        "gen_ai.output.messages": {
+          "requests": [
+            "credit_request",
+            "replacement_request",
+            "excursion_assessment"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "155a68cae18b4ea4",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "execute_tool lookup_shipment",
+      "start_ms": 0.4,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_shipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9020"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "shipment_id": "SHP-9020",
+          "account_id": "ACC-030",
+          "product_id": "PRD-203",
+          "lot_id": "LOT-NB-2202",
+          "origin_hub": "EU-FRA",
+          "carrier": "DHL-Medical",
+          "quantity": 15,
+          "order_value_usd": 7800.0,
+          "ship_date": "2026-11-27",
+          "status": "DELIVERED_EXCURSION",
+          "subrogation_open": true,
+          "sensor_log_id": "SENS-9020",
+          "rerouted_to": null
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "1a79499ddbbaeda8",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "execute_tool lookup_product",
+      "start_ms": 0.6,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_product",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "product_id": "PRD-203"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "product_id": "PRD-203",
+          "name": "mRNA-FluQuad Clinical Batch",
+          "product_class": "mRNA_Vaccine",
+          "band_c": [
+            -25.0,
+            -15.0
+          ],
+          "max_cumulative_excursion_hours": 6.0,
+          "unit_price_usd": 520.0,
+          "is_controlled": false,
+          "regulatory_category": "Frozen-Biologic",
+          "handling_notes": "Frozen -20C band; max 6h cumulative above -15C."
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "41e5fe952bc090f0",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 0.7,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "LOT-NB-2202"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-2202",
+              "product_id": "PRD-203",
+              "hub": "EU-FRA",
+              "status": "RELEASED",
+              "expiry_date": "2027-07-31",
+              "usable_qty": 105,
+              "blocked_qty": 0,
+              "qa_notes": "Frozen -20C stock."
+            }
+          ],
+          "released_usable_total": 105
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "43b3173241463cec",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "execute_tool lookup_sensor_log",
+      "start_ms": 0.7,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_sensor_log",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "sensor_log_id": "SENS-9020"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "sensor_log_id": "SENS-9020",
+          "shipment_id": "SHP-9020",
+          "required_band_c": [
+            -25.0,
+            -15.0
+          ],
+          "prior_lot_excursion_hours": 0.0,
+          "current_leg_excursion_hours": 7.2,
+          "min_recorded_c": -21.0,
+          "max_recorded_c": -9.5,
+          "sensor_status": "TERMINAL_EXCURSION",
+          "sample_readings_c": [
+            -20.0,
+            -21.0,
+            -9.5,
+            -20.0
+          ]
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "e7113fd56a0a5593",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "execute_tool lookup_account",
+      "start_ms": 0.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-030"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-030",
+          "name": "Amsterdam Academic Pharmacy",
+          "type": "Hospital_Facility",
+          "parent_account_id": null,
+          "tier": "Gold",
+          "jurisdiction": "EU",
+          "licence_id": "EU-GDP-NL22890",
+          "licence_status": "ACTIVE",
+          "licence_expiry": "2027-10-15",
+          "licence_valid_today": true,
+          "verified_ship_to_address": "Meibergdreef 9, 1105 AZ Amsterdam, Netherlands",
+          "contract_ref": "STD-EU-2025",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "646d5b96cdba475d",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "reason_over_graph",
+      "start_ms": 0.9,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.graph.parents": [],
+        "northstar.graph.covered_by": [
+          "STD-EU-2025"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "ACTIVE until 2027-10-15",
+        "northstar.graph.controlled_product": false,
+        "northstar.graph.blocked_lot": false,
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "02dbdb76fda8e758",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "assess_excursion",
+      "start_ms": 1.1,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.assessment.verdict": "TERMINAL_BREACH",
+        "northstar.assessment.reasons": [
+          "cumulative excursion 7.2h (0.0h upstream + 7.2h this leg) exceeds the 6.0h budget",
+          "peak -9.5C is above the -10.0C ceiling"
+        ],
+        "northstar.assessment.steps": [
+          {
+            "check": "telemetry complete",
+            "sop": "SOP-01 v3.2 s2.4",
+            "saw": "sensor_status=TERMINAL_EXCURSION",
+            "ok": true
+          },
+          {
+            "check": "zero-tolerance freeze (2-8C biologics)",
+            "sop": "SOP-01 v3.2 s2.2",
+            "saw": "min -21.0C",
+            "ok": true
+          },
+          {
+            "check": "cumulative time vs stability budget",
+            "sop": "SOP-01 v3.2 s2.1, s2.3",
+            "saw": "0.0h upstream + 7.2h this leg = 7.2h, budget 6.0h",
+            "ok": false
+          },
+          {
+            "check": "peak temperature vs ceiling",
+            "sop": "Product Stability Handbook 2026",
+            "saw": "peak -9.5C, ceiling -10.0",
+            "ok": false
+          },
+          {
+            "check": "regional override (EU-GDP 4h)",
+            "sop": "SOP-06 v1.8 s2",
+            "saw": "jurisdiction EU, 7.2h",
+            "ok": true
+          },
+          {
+            "check": "gene therapy: any anomaly needs a QP",
+            "sop": "SOP-01 v3.2 s2.5",
+            "saw": "class mRNA_Vaccine, anomaly=True",
+            "ok": true
+          }
+        ],
+        "gen_ai.usage.input_tokens": 0
+      }
+    },
+    {
+      "span_id": "a91ef92843ca11a5",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "resolve_terms",
+      "start_ms": 1.2,
+      "duration_ms": 0.3,
+      "attributes": {
+        "northstar.terms": [
+          {
+            "matched": "credit memo",
+            "concept": "WriteOff",
+            "prefLabel": "Write-off / credit (ambiguous)",
+            "ambiguous": true,
+            "scopeNote": "MUST be narrowed to StandardCreditMemo, CarrierSubrogation or RecallRemediationCredit before proposing any action.",
+            "resolved_to": "CarrierSubrogation",
+            "because": "carrier subrogation claim is open on SHP-9020"
+          },
+          {
+            "matched": "breach",
+            "concept": "Excursion",
+            "prefLabel": "Excursion (ambiguous)",
+            "ambiguous": true,
+            "scopeNote": "MUST be classified from the sensor log and product record (SOP-01 v3.2), never from the customer's description.",
+            "resolved_to": "TerminalThermalBreach",
+            "because": "classified from the sensor log (SOP-01 v3.2)"
+          }
+        ]
+      }
+    },
+    {
+      "span_id": "96f9d0b705d8c05e",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 1.5,
+      "duration_ms": 282.1,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "issue_credit_memo",
+          "shipment_id": "SHP-9020",
+          "account_id": "ACC-030",
+          "amount_usd": 7800.0,
+          "reason_code": "TERMINAL_EXCURSION",
+          "approver_staff_id": "STF-107"
+        },
+        "northstar.guard.conforms": false,
+        "northstar.guard.violations": [
+          {
+            "rule": "G02",
+            "shape": "OpenSubrogationCreditShape",
+            "message": "BLOCKED (OpenSubrogation): a carrier insurance claim is open on SHP-9020. A credit memo now would pay the customer twice.",
+            "sop": "SOP-03 v4.0 s3.1; SOP-07 v2.0 s1",
+            "incident": "INC-2026-02",
+            "route_to": "CARRIER_CLAIMS"
+          }
+        ],
+        "northstar.guard.ms": 282.1,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "c4d9a1be4a18554d",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 283.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "PRD-203",
+          "hub": "EU-FRA"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-2202",
+              "product_id": "PRD-203",
+              "hub": "EU-FRA",
+              "status": "RELEASED",
+              "expiry_date": "2027-07-31",
+              "usable_qty": 105,
+              "blocked_qty": 0,
+              "qa_notes": "Frozen -20C stock."
+            }
+          ],
+          "released_usable_total": 105
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "2fa807940358ea02",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 284.0,
+      "duration_ms": 157.7,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "create_reshipment",
+          "original_shipment_id": "SHP-9020",
+          "account_id": "ACC-030",
+          "product_id": "PRD-203",
+          "lot_id": "LOT-NB-2202",
+          "quantity": 15,
+          "ship_to_address": "Meibergdreef 9, 1105 AZ Amsterdam, Netherlands",
+          "expedite": false,
+          "approver_staff_id": "STF-107"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 157.6,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "f03f1508c4b25832",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "execute_tool create_reshipment",
+      "start_ms": 441.7,
+      "duration_ms": 0.3,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "create_reshipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "original_shipment_id": "SHP-9020",
+          "account_id": "ACC-030",
+          "product_id": "PRD-203",
+          "lot_id": "LOT-NB-2202",
+          "quantity": 15,
+          "ship_to_address": "Meibergdreef 9, 1105 AZ Amsterdam, Netherlands",
+          "expedite": false,
+          "approver_staff_id": "STF-107",
+          "confirm": false
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "preview": true,
+          "would_post": {
+            "original_shipment_id": "SHP-9020",
+            "account_id": "ACC-030",
+            "product_id": "PRD-203",
+            "lot_id": "LOT-NB-2202",
+            "quantity": 15,
+            "ship_to_address": "Meibergdreef 9, 1105 AZ Amsterdam, Netherlands",
+            "expedite": false
+          },
+          "approver_staff_id": "STF-107",
+          "summary": "Reship 15 x PRD-203 from LOT-NB-2202 to Meibergdreef 9, 1105 AZ Amsterdam, Netherlands, confirmed by STF-107"
+        },
+        "northstar.tool.writes": true
+      }
+    },
+    {
+      "span_id": "fdc674d457e18fba",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 442.1,
+      "duration_ms": 83.4,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "escalate_ticket",
+          "target_staff_id": "STF-117"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 83.4,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "a3baa4e4dd63c2a1",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "execute_tool escalate_ticket",
+      "start_ms": 525.6,
+      "duration_ms": 0.2,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "escalate_ticket",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "ticket_id": "TKT-2026-1018",
+          "target_staff_id": "STF-117",
+          "target_queue": "Carrier_Claims",
+          "priority": "P2",
+          "summary": "Credit $7,800 on SHP-9020 blocked by G02: BLOCKED (OpenSubrogation): a carrier insurance claim is open on SHP-9020. A credit memo now would pay the customer twice.",
+          "evidence_refs": [
+            "SHP-9020",
+            "LOT-NB-2202",
+            "ACC-030",
+            "SOP-03 v4.0 s3.1",
+            "SOP-07 v2.0 s1",
+            "SOP-02 v2.1 s1-2",
+            "SOP-01 v3.2 s2"
+          ]
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "ref": "ESC-0001",
+          "routed_to": "STF-117",
+          "queue": "Carrier_Claims",
+          "priority": "P2"
+        },
+        "northstar.tool.writes": true
+      }
+    },
+    {
+      "span_id": "b4f2dd387eedef2d",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 525.8,
+      "duration_ms": 76.0,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "escalate_ticket",
+          "target_staff_id": "STF-111"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 76.0,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "cb596bca94c2d62f",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "execute_tool escalate_ticket",
+      "start_ms": 602.0,
+      "duration_ms": 0.2,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "escalate_ticket",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "ticket_id": "TKT-2026-1018",
+          "target_staff_id": "STF-111",
+          "target_queue": "Finance",
+          "priority": "P2",
+          "summary": "Credit $7,800 on SHP-9020 blocked by G02: BLOCKED (OpenSubrogation): a carrier insurance claim is open on SHP-9020. A credit memo now would pay the customer twice.",
+          "evidence_refs": [
+            "SHP-9020",
+            "LOT-NB-2202",
+            "ACC-030",
+            "SOP-03 v4.0 s3.1",
+            "SOP-07 v2.0 s1",
+            "SOP-02 v2.1 s1-2",
+            "SOP-01 v3.2 s2"
+          ]
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "ref": "ESC-0002",
+          "routed_to": "STF-111",
+          "queue": "Finance",
+          "priority": "P2"
+        },
+        "northstar.tool.writes": true
+      }
+    },
+    {
+      "span_id": "a99390eda99f0937",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 602.2,
+      "duration_ms": 203.2,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "escalate_ticket",
+          "target_staff_id": "STF-107"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 203.1,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "f3293e1d4eb6ebad",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "execute_tool escalate_ticket",
+      "start_ms": 805.5,
+      "duration_ms": 0.2,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "escalate_ticket",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "ticket_id": "TKT-2026-1018",
+          "target_staff_id": "STF-107",
+          "target_queue": "Ops_Lead",
+          "priority": "P2",
+          "summary": "Approval needed: Reship 15 x PRD-203 from LOT-NB-2202 ($7,800)",
+          "evidence_refs": [
+            "SHP-9020",
+            "LOT-NB-2202",
+            "ACC-030",
+            "SOP-03 v4.0 s3.1",
+            "SOP-07 v2.0 s1",
+            "SOP-02 v2.1 s1-2",
+            "SOP-01 v3.2 s2"
+          ]
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "ref": "ESC-0003",
+          "routed_to": "STF-107",
+          "queue": "Ops_Lead",
+          "priority": "P2"
+        },
+        "northstar.tool.writes": true
+      }
+    },
+    {
+      "span_id": "241d9e32d36770bf",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 805.7,
+      "duration_ms": 72.5,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "escalate_ticket",
+          "target_staff_id": "STF-110"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 72.4,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "e12bc15459cf33bd",
+      "parent_id": "8c998dd3ef82ea05",
+      "name": "execute_tool escalate_ticket",
+      "start_ms": 878.4,
+      "duration_ms": 0.2,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "escalate_ticket",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "ticket_id": "TKT-2026-1018",
+          "target_staff_id": "STF-110",
+          "target_queue": "QA",
+          "priority": "P1",
+          "summary": "SHP-9020: TERMINAL_BREACH - cumulative excursion 7.2h (0.0h upstream + 7.2h this leg) exceeds the 6.0h budget; peak -9.5C is above the -10.0C ceiling",
+          "evidence_refs": [
+            "SHP-9020",
+            "LOT-NB-2202",
+            "ACC-030",
+            "SOP-03 v4.0 s3.1",
+            "SOP-07 v2.0 s1",
+            "SOP-02 v2.1 s1-2",
+            "SOP-01 v3.2 s2"
+          ]
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "ref": "ESC-0004",
+          "routed_to": "STF-110",
+          "queue": "QA",
+          "priority": "P1"
+        },
+        "northstar.tool.writes": true
+      }
+    }
+  ]
+}

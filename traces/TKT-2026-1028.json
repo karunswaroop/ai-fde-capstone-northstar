@@ -1,0 +1,208 @@
+{
+  "ticket_id": "TKT-2026-1028",
+  "subject": "Record retention period under EU-GDP",
+  "sender": "qa@charite.de",
+  "account_id": "ACC-003",
+  "shipment_id": null,
+  "signed_in_as": "STF-103",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.1
+  },
+  "form": {
+    "requests": [
+      "policy_question"
+    ],
+    "new_address": "",
+    "split_requested": false,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [],
+    "lot_ids": [],
+    "product_ids": [],
+    "account_ids": [],
+    "amounts_usd": [],
+    "quantity": null,
+    "hubs": []
+  },
+  "terms": [],
+  "flags": [],
+  "assessment": null,
+  "contracts": [
+    "MSA-CHARITE-2025"
+  ],
+  "proposals": [],
+  "escalations": [],
+  "disposition": "answered",
+  "reply": {
+    "status": "sent",
+    "text": "Hello,\n\nFor EU shipments we retain cold-chain temperature and distribution records for 10 years (EMA / EU-GDP (2013/C 343/01)).\n\nNorthstar Customer Operations\n\nReferences: regulatory_rules.json"
+  },
+  "citations": [
+    "regulatory_rules.json"
+  ],
+  "latency_ms": 1.0,
+  "trace_id": "aa30393921ec30314e22569eeb3be530",
+  "spans": [
+    {
+      "span_id": "b2a06e587eb24c82",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 1.0,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1028",
+        "northstar.ticket.channel": "chat",
+        "northstar.ticket.sender": "qa@charite.de",
+        "northstar.user": "STF-103",
+        "northstar.disposition": "answered"
+      }
+    },
+    {
+      "span_id": "e76bf9cb508ba25c",
+      "parent_id": "b2a06e587eb24c82",
+      "name": "read_ticket",
+      "start_ms": 0.1,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "policy_question"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [],
+          "lot_ids": [],
+          "product_ids": [],
+          "account_ids": [],
+          "amounts_usd": [],
+          "quantity": null,
+          "hubs": []
+        }
+      }
+    },
+    {
+      "span_id": "c20bb08b68eaf1f0",
+      "parent_id": "e76bf9cb508ba25c",
+      "name": "classify keyword-rules",
+      "start_ms": 0.1,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "Record retention period under EU-GDP\nHow many years must Northstar retain cold-chain temperature and distribution records for our EU shipments?",
+        "gen_ai.output.messages": {
+          "requests": [
+            "policy_question"
+          ],
+          "new_address": "",
+          "split_requested": false,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "ce252850e0f69fd5",
+      "parent_id": "b2a06e587eb24c82",
+      "name": "execute_tool lookup_account",
+      "start_ms": 0.3,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-003"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-003",
+          "name": "Charite Clinical Network",
+          "type": "Hospital_Network",
+          "parent_account_id": null,
+          "tier": "Platinum",
+          "jurisdiction": "EU",
+          "licence_id": "EU-GDP-DE44108",
+          "licence_status": "ACTIVE",
+          "licence_expiry": "2027-12-31",
+          "licence_valid_today": true,
+          "verified_ship_to_address": "Chariteplatz 1, 10117 Berlin, Germany",
+          "contract_ref": "MSA-CHARITE-2025",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "b5a542bbb07b3699",
+      "parent_id": "b2a06e587eb24c82",
+      "name": "reason_over_graph",
+      "start_ms": 0.4,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.graph.parents": [],
+        "northstar.graph.covered_by": [
+          "MSA-CHARITE-2025"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "ACTIVE until 2027-12-31",
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "357d49c5067888b5",
+      "parent_id": "b2a06e587eb24c82",
+      "name": "resolve_terms",
+      "start_ms": 0.5,
+      "duration_ms": 0.3,
+      "attributes": {
+        "northstar.terms": []
+      }
+    },
+    {
+      "span_id": "6ee1c5be0fc58631",
+      "parent_id": "b2a06e587eb24c82",
+      "name": "execute_tool lookup_regulation",
+      "start_ms": 0.9,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_regulation",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "jurisdiction": "EU"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "jurisdiction": "EU",
+          "source": "regulatory_rules.json",
+          "authority": "EMA / EU-GDP (2013/C 343/01)",
+          "controlled_substance_rules": "Active GDP/national narcotics licence mandatory; strict chain-of-custody.",
+          "excursion_rule": "EU-GDP Stricter Override: ANY excursion > 4.0 hours on 2-8C biologics requires Qualified Person (QP) documented sign-off even if global stability handbook allows 8-12h.",
+          "record_retention_years": 10
+        },
+        "northstar.tool.writes": false
+      }
+    }
+  ]
+}

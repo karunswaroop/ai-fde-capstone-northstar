@@ -1,0 +1,47 @@
+{
+  "name": "reroute_shipment",
+  "title": "Reroute a shipment in transit",
+  "category": "write",
+  "description": "Send a carrier intercept to change the delivery address. Preview first, then confirm. Controlled products can only go to the account's verified address.",
+  "writes": true,
+  "version": "0.1.0",
+  "services": [
+    "reroute_shipment"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "shipment_id": {
+        "type": "string",
+        "pattern": "^SHP-[A-Z0-9-]+$",
+        "description": "e.g. SHP-9001"
+      },
+      "new_ship_to_address": {
+        "type": "string",
+        "minLength": 5
+      },
+      "confirm": {
+        "type": "boolean",
+        "default": false,
+        "description": "false = preview only, nothing is posted. true = post it. Only after a named human has said yes."
+      }
+    },
+    "required": [
+      "shipment_id",
+      "new_ship_to_address"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "shipment_id": "SHP-9060",
+    "new_ship_to_address": "6565 Fannin St, Dock 2, Houston, TX 77030"
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "previewFirst": true
+  },
+  "policy": {
+    "timeout_s": 30,
+    "retries": 0
+  }
+}

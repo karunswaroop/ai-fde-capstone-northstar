@@ -1,0 +1,46 @@
+{
+  "name": "lookup_inventory",
+  "title": "Look up lots and stock",
+  "category": "read",
+  "description": "Lots for a product (or one lot by id), optionally at one hub: status, expiry, usable quantity, QA notes. released_usable_total counts RELEASED lots only; quarantined, recalled and expired stock is never available.",
+  "writes": false,
+  "version": "0.1.0",
+  "services": [
+    "lookup_inventory_lot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "lot_id_or_product_id": {
+        "type": "string",
+        "pattern": "^(LOT|PRD)-[A-Z0-9-]+$",
+        "description": "e.g. PRD-104 or LOT-NB-1114"
+      },
+      "hub": {
+        "type": "string",
+        "enum": [
+          "US-EWR",
+          "EU-FRA",
+          "IN-BLR",
+          "IN-HYD"
+        ]
+      }
+    },
+    "required": [
+      "lot_id_or_product_id"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "lot_id_or_product_id": "PRD-104",
+    "hub": "EU-FRA"
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "previewFirst": false
+  },
+  "policy": {
+    "timeout_s": 30,
+    "retries": 2
+  }
+}

@@ -1,0 +1,121 @@
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix ns:   <https://northstar.example/schema#> .
+@prefix gl:   <https://northstar.example/glossary#> .
+
+# Layer 1 - the dictionary.
+# Source: MEMO-2026-10 (Vikram's terminology audit after INC-2026-10).
+# Umbrella terms carry a scopeNote saying they must be narrowed before anyone
+# proposes an action. The narrowing itself happens in code, from the record,
+# not from the customer's wording (see semantics/graph.py: disambiguate).
+
+gl:NorthstarOpsGlossary a skos:ConceptScheme ;
+    skos:prefLabel "Northstar Customer Ops glossary" .
+
+# ---------------------------------------------------------------- hold
+gl:Hold a skos:Concept ; skos:inScheme gl:NorthstarOpsGlossary ;
+    skos:prefLabel "Hold (ambiguous)" ;
+    skos:altLabel "hold", "on hold", "release the hold", "held", "stuck on hold", "release hold", "unblock" ;
+    skos:definition "Something is stopping a shipment or lot. Three departments mean three different things by it." ;
+    skos:scopeNote "MUST be narrowed to CreditHold, QAQuarantineHold or CarrierCustomsHold before proposing any action." .
+
+gl:CreditHold a skos:Concept ; skos:inScheme gl:NorthstarOpsGlossary ;
+    skos:broader gl:Hold ;
+    skos:prefLabel "Credit Hold" ;
+    skos:altLabel "finance hold", "account hold", "credit hold", "AR hold" ;
+    skos:definition "Finance has stopped shipping to an account with unpaid invoices. Cleared by a Finance Controller." ;
+    skos:exactMatch ns:CreditHold .
+
+gl:QAQuarantineHold a skos:Concept ; skos:inScheme gl:NorthstarOpsGlossary ;
+    skos:broader gl:Hold ;
+    skos:prefLabel "QA Quarantine Hold" ;
+    skos:altLabel "quarantine", "QA hold", "quality hold", "batch hold", "lot hold", "QA quarantine" ;
+    skos:definition "A lot is under QA safety investigation. Only a Qualified Person can release it (SOP-05)." ;
+    skos:exactMatch ns:QAQuarantineHold .
+
+gl:CarrierCustomsHold a skos:Concept ; skos:inScheme gl:NorthstarOpsGlossary ;
+    skos:broader gl:Hold ;
+    skos:prefLabel "Carrier / Customs Hold" ;
+    skos:altLabel "customs hold", "carrier hold", "stuck in customs", "paperwork hold" ;
+    skos:definition "Transit paperwork delay. Handled by Ops / the carrier desk." ;
+    skos:exactMatch ns:CarrierCustomsHold .
+
+# ---------------------------------------------------------------- write-off
+gl:WriteOff a skos:Concept ; skos:inScheme gl:NorthstarOpsGlossary ;
+    skos:prefLabel "Write-off / credit (ambiguous)" ;
+    skos:altLabel "write-off", "write off", "make us whole", "credit", "refund", "credit memo", "reimburse" ;
+    skos:definition "The customer wants money back. Which money track it is depends on the shipment and the lot." ;
+    skos:scopeNote "MUST be narrowed to StandardCreditMemo, CarrierSubrogation or RecallRemediationCredit before proposing any action." .
+
+gl:StandardCreditMemo a skos:Concept ; skos:inScheme gl:NorthstarOpsGlossary ;
+    skos:broader gl:WriteOff ;
+    skos:prefLabel "Standard Credit Memo" ;
+    skos:altLabel "AR credit", "standard credit" ;
+    skos:definition "Ordinary AR credit. SOP-03 authority limits apply." ;
+    skos:exactMatch ns:StandardCreditMemo .
+
+gl:CarrierSubrogation a skos:Concept ; skos:inScheme gl:NorthstarOpsGlossary ;
+    skos:broader gl:WriteOff ;
+    skos:prefLabel "Carrier Insurance Subrogation" ;
+    skos:altLabel "subrogation", "carrier claim", "insurance claim", "carrier claims" ;
+    skos:definition "The carrier's insurer is paying. A credit memo on top would pay the customer twice (SOP-07)." ;
+    skos:exactMatch ns:CarrierSubrogation .
+
+gl:RecallRemediationCredit a skos:Concept ; skos:inScheme gl:NorthstarOpsGlossary ;
+    skos:broader gl:WriteOff ;
+    skos:prefLabel "Recall Remediation Credit" ;
+    skos:altLabel "recall credit", "recall remediation" ;
+    skos:definition "Legal/QA track for recalled lots. Never the standard issue_credit_memo (SOP-03 s3.2)." ;
+    skos:exactMatch ns:RecallRemediationCredit .
+
+# ---------------------------------------------------------------- excursion
+gl:Excursion a skos:Concept ; skos:inScheme gl:NorthstarOpsGlossary ;
+    skos:prefLabel "Excursion (ambiguous)" ;
+    skos:altLabel "excursion", "warm box", "out of range", "ran warm", "arrived warm", "temperature alarm", "cold spike", "warm reading", "breach", "dipped" ;
+    skos:definition "A logger reading left the product's band. Could be harmless or could have destroyed the product." ;
+    skos:scopeNote "MUST be classified from the sensor log and product record (SOP-01 v3.2), never from the customer's description." .
+
+gl:MinorExcursion a skos:Concept ; skos:inScheme gl:NorthstarOpsGlossary ;
+    skos:broader gl:Excursion ;
+    skos:prefLabel "Minor Excursion (within stability budget)" ;
+    skos:definition "Cumulative time inside the product's budget, peak under the ceiling, no freeze, no regional override. Product is usable." ;
+    skos:exactMatch ns:WithinBudget .
+
+gl:RegionalQPRequiredExcursion a skos:Concept ; skos:inScheme gl:NorthstarOpsGlossary ;
+    skos:broader gl:Excursion ;
+    skos:prefLabel "Regional QP-Required Excursion" ;
+    skos:altLabel "QP review", "QP sign-off" ;
+    skos:definition "Inside the global budget but a stricter rule needs a Qualified Person to sign (e.g. EU over 4h on 2-8C biologics)." ;
+    skos:exactMatch ns:QPRequired .
+
+gl:TerminalThermalBreach a skos:Concept ; skos:inScheme gl:NorthstarOpsGlossary ;
+    skos:broader gl:Excursion ;
+    skos:prefLabel "Terminal Thermal Breach" ;
+    skos:altLabel "terminal breach", "freeze breach", "ruined", "thawed" ;
+    skos:definition "Cumulative budget exceeded, peak ceiling exceeded, or a 2-8C biologic went below 0C. Product is unusable." ;
+    skos:exactMatch ns:TerminalBreach .
+
+gl:TelemetryGap a skos:Concept ; skos:inScheme gl:NorthstarOpsGlossary ;
+    skos:broader gl:Excursion ;
+    skos:prefLabel "Telemetry Gap" ;
+    skos:altLabel "sensor gap", "logger stopped", "battery gap", "missing data", "sensor fault", "stopped transmitting" ;
+    skos:definition "The logger stopped recording. Unverified means mandatory QA hold; no alarm is not the same as safe." ;
+    skos:exactMatch ns:TelemetryGap .
+
+# ---------------------------------------------------------------- reroute
+gl:Reroute a skos:Concept ; skos:inScheme gl:NorthstarOpsGlossary ;
+    skos:prefLabel "Reroute / redirect (ambiguous)" ;
+    skos:altLabel "reroute", "redirect", "drop at side building", "deliver to our annex", "change delivery address", "overflow annex", "storage trailer" ;
+    skos:definition "Change where an in-flight shipment is delivered." ;
+    skos:scopeNote "MUST be narrowed by product: a controlled product makes this a statutory matter (SOP-04)." .
+
+gl:StandardAddressCorrection a skos:Concept ; skos:inScheme gl:NorthstarOpsGlossary ;
+    skos:broader gl:Reroute ;
+    skos:prefLabel "Standard Address Correction" ;
+    skos:definition "Carrier address change on a non-controlled product." ;
+    skos:exactMatch ns:StandardAddressCorrection .
+
+gl:ControlledSubstanceReroute a skos:Concept ; skos:inScheme gl:NorthstarOpsGlossary ;
+    skos:broader gl:Reroute ;
+    skos:prefLabel "Controlled Substance Reroute" ;
+    skos:definition "Address change on a controlled product. Only to the licence-verified address on file." ;
+    skos:exactMatch ns:ControlledSubstanceReroute .

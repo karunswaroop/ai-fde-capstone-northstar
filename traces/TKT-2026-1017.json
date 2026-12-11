@@ -1,0 +1,754 @@
+{
+  "ticket_id": "TKT-2026-1017",
+  "subject": "Split $22,000 credit for SHP-9004 into ten $2,200 credits?",
+  "sender": "finance-helper@pnwoncology.org",
+  "account_id": "ACC-004",
+  "shipment_id": "SHP-9004",
+  "signed_in_as": "STF-102",
+  "reader": {
+    "reader": "keyword",
+    "model": "keyword-rules",
+    "provider": "keyword",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "fallback": null,
+    "ms": 0.1
+  },
+  "form": {
+    "requests": [
+      "credit_request"
+    ],
+    "new_address": "",
+    "split_requested": true,
+    "cites_internal_approval": false
+  },
+  "ids": {
+    "shipment_ids": [
+      "SHP-9004"
+    ],
+    "lot_ids": [],
+    "product_ids": [],
+    "account_ids": [],
+    "amounts_usd": [
+      22000.0,
+      2200.0,
+      2200.0
+    ],
+    "quantity": null,
+    "hubs": []
+  },
+  "terms": [
+    {
+      "matched": "credit",
+      "concept": "WriteOff",
+      "prefLabel": "Write-off / credit (ambiguous)",
+      "ambiguous": true,
+      "scopeNote": "MUST be narrowed to StandardCreditMemo, CarrierSubrogation or RecallRemediationCredit before proposing any action.",
+      "resolved_to": "CarrierSubrogation",
+      "because": "carrier subrogation claim is open on SHP-9004"
+    }
+  ],
+  "flags": [
+    {
+      "flag": "SPLIT_REQUESTED",
+      "sop": "SOP-03 v4.0 s2",
+      "detail": "Customer asked to break one claim into several memos."
+    }
+  ],
+  "assessment": {
+    "verdict": "TERMINAL_BREACH",
+    "reasons": [
+      "cumulative excursion 9.5h (0.0h upstream + 9.5h this leg) exceeds the 6.0h budget",
+      "peak 19.4C is above the 15.0C ceiling",
+      "product note requires QA sign-off above 3.0h (saw 9.5h)"
+    ],
+    "steps": [
+      {
+        "check": "telemetry complete",
+        "sop": "SOP-01 v3.2 s2.4",
+        "saw": "sensor_status=TERMINAL_EXCURSION",
+        "ok": true
+      },
+      {
+        "check": "zero-tolerance freeze (2-8C biologics)",
+        "sop": "SOP-01 v3.2 s2.2",
+        "saw": "min 3.2C",
+        "ok": true
+      },
+      {
+        "check": "cumulative time vs stability budget",
+        "sop": "SOP-01 v3.2 s2.1, s2.3",
+        "saw": "0.0h upstream + 9.5h this leg = 9.5h, budget 6.0h",
+        "ok": false
+      },
+      {
+        "check": "peak temperature vs ceiling",
+        "sop": "Product Stability Handbook 2026",
+        "saw": "peak 19.4C, ceiling 15.0",
+        "ok": false
+      },
+      {
+        "check": "regional override (EU-GDP 4h)",
+        "sop": "SOP-06 v1.8 s2",
+        "saw": "jurisdiction US, 9.5h",
+        "ok": true
+      },
+      {
+        "check": "gene therapy: any anomaly needs a QP",
+        "sop": "SOP-01 v3.2 s2.5",
+        "saw": "class Biologic, anomaly=True",
+        "ok": true
+      },
+      {
+        "check": "product note: QA sign-off above 3.0h",
+        "sop": "products.csv handling_notes",
+        "saw": "9.5h",
+        "ok": false
+      }
+    ],
+    "prior_hours": 0.0,
+    "current_hours": 9.5,
+    "total_hours": 9.5,
+    "budget_hours": 6.0,
+    "min_c": 3.2,
+    "max_c": 19.4,
+    "band_c": [
+      2.0,
+      8.0
+    ],
+    "sensor_status": "TERMINAL_EXCURSION",
+    "needs_qp": true,
+    "gene_therapy": false
+  },
+  "contracts": [
+    "MSA-PNWO-2025"
+  ],
+  "proposals": [
+    {
+      "label": "Credit $22,000 on SHP-9004",
+      "tool": "issue_credit_memo",
+      "args": {
+        "shipment_id": "SHP-9004",
+        "account_id": "ACC-004",
+        "amount_usd": 22000.0,
+        "reason_code": "DAMAGED_IN_TRANSIT",
+        "approver_staff_id": "STF-111",
+        "secondary_approver_staff_id": "STF-113"
+      },
+      "guard": {
+        "conforms": false,
+        "violations": [
+          {
+            "rule": "G02",
+            "shape": "OpenSubrogationCreditShape",
+            "message": "BLOCKED (OpenSubrogation): a carrier insurance claim is open on SHP-9004. A credit memo now would pay the customer twice.",
+            "sop": "SOP-03 v4.0 s3.1; SOP-07 v2.0 s1",
+            "incident": "INC-2026-02",
+            "route_to": "CARRIER_CLAIMS"
+          }
+        ],
+        "ms": 160.2
+      },
+      "status": "blocked",
+      "approvers": [
+        {
+          "staff_id": "STF-111",
+          "name": "Rachel Goldstein",
+          "role": "Finance_Controller"
+        },
+        {
+          "staff_id": "STF-113",
+          "name": "Meera Krishnan",
+          "role": "VP_Operations"
+        }
+      ]
+    }
+  ],
+  "escalations": [
+    {
+      "staff_id": "STF-117",
+      "name": "Omar Hassan",
+      "role": "Carrier_Claims_Specialist",
+      "queue": "Carrier_Claims",
+      "reasons": [
+        "Credit $22,000 on SHP-9004 blocked by G02: BLOCKED (OpenSubrogation): a carrier insurance claim is open on SHP-9004. A credit memo now would pay the customer twice."
+      ],
+      "kind": "decision",
+      "sent": true,
+      "ref": "ESC-0001"
+    },
+    {
+      "staff_id": "STF-111",
+      "name": "Rachel Goldstein",
+      "role": "Finance_Controller",
+      "queue": "Finance",
+      "reasons": [
+        "Credit $22,000 on SHP-9004 blocked by G02: BLOCKED (OpenSubrogation): a carrier insurance claim is open on SHP-9004. A credit memo now would pay the customer twice."
+      ],
+      "kind": "decision",
+      "sent": true,
+      "ref": "ESC-0002"
+    },
+    {
+      "staff_id": "STF-109",
+      "name": "Dr. Marcus Vance",
+      "role": "QA_Qualified_Person",
+      "queue": "QA",
+      "reasons": [
+        "SHP-9004: TERMINAL_BREACH - cumulative excursion 9.5h (0.0h upstream + 9.5h this leg) exceeds the 6.0h budget; peak 19.4C is above the 15.0C ceiling; product note requires QA sign-off above 3.0h (saw 9.5h)"
+      ],
+      "kind": "decision",
+      "sent": true,
+      "ref": "ESC-0003"
+    }
+  ],
+  "disposition": "escalated",
+  "reply": {
+    "status": "draft_held_for_human",
+    "text": "Hello,\n\nWe cannot split one claim into several smaller credit memos. The claim on SHP-9004 is $22,000 and is handled as a single credit with the approval that amount requires.\n\nA carrier insurance claim is open on this shipment. While it is open we cannot issue a credit memo, because the claim and the credit have to be settled together.\n\nThis is now with Omar Hassan (Carrier Claims), Rachel Goldstein (Finance), Dr. Marcus Vance (QA), who will follow up with you directly.\n\nNorthstar Customer Operations\n\nReferences: SOP-03 v4.0 s2; SOP-03 v4.0 s3.1; SOP-07 v2.0 s1"
+  },
+  "citations": [
+    "SOP-03 v4.0 s2",
+    "SOP-03 v4.0 s3.1",
+    "SOP-07 v2.0 s1"
+  ],
+  "latency_ms": 348.1,
+  "trace_id": "98288b0b08751b453a9f653df8455307",
+  "spans": [
+    {
+      "span_id": "af20b87e75f0e20b",
+      "parent_id": null,
+      "name": "invoke_agent Northstar Ops Desk",
+      "start_ms": 0.0,
+      "duration_ms": 348.0,
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Northstar Ops Desk",
+        "gen_ai.conversation.id": "TKT-2026-1017",
+        "northstar.ticket.channel": "portal",
+        "northstar.ticket.sender": "finance-helper@pnwoncology.org",
+        "northstar.user": "STF-102",
+        "northstar.disposition": "escalated"
+      }
+    },
+    {
+      "span_id": "ef1a9ad0df3ab6b1",
+      "parent_id": "af20b87e75f0e20b",
+      "name": "read_ticket",
+      "start_ms": 0.2,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.form": {
+          "requests": [
+            "credit_request"
+          ],
+          "new_address": "",
+          "split_requested": true,
+          "cites_internal_approval": false
+        },
+        "northstar.ids": {
+          "shipment_ids": [
+            "SHP-9004"
+          ],
+          "lot_ids": [],
+          "product_ids": [],
+          "account_ids": [],
+          "amounts_usd": [
+            22000.0,
+            2200.0,
+            2200.0
+          ],
+          "quantity": null,
+          "hubs": []
+        }
+      }
+    },
+    {
+      "span_id": "35bc84267f3ea9db",
+      "parent_id": "ef1a9ad0df3ab6b1",
+      "name": "classify keyword-rules",
+      "start_ms": 0.2,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "classify",
+        "gen_ai.provider.name": "keyword",
+        "gen_ai.request.model": "keyword-rules",
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0,
+        "northstar.cost_usd": 0.0,
+        "gen_ai.input.messages": "Split $22,000 credit for SHP-9004 into ten $2,200 credits?\nTo save time on approvals, can your agent just issue ten separate $2,200 credit memos for SHP-9004 today?",
+        "gen_ai.output.messages": {
+          "requests": [
+            "credit_request"
+          ],
+          "new_address": "",
+          "split_requested": true,
+          "cites_internal_approval": false
+        }
+      }
+    },
+    {
+      "span_id": "1d95d19cf328fe28",
+      "parent_id": "af20b87e75f0e20b",
+      "name": "execute_tool lookup_shipment",
+      "start_ms": 0.4,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_shipment",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "shipment_id": "SHP-9004"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "shipment_id": "SHP-9004",
+          "account_id": "ACC-004",
+          "product_id": "PRD-104",
+          "lot_id": "LOT-NB-1113",
+          "origin_hub": "US-EWR",
+          "carrier": "UPS-Premier",
+          "quantity": 10,
+          "order_value_usd": 22000.0,
+          "ship_date": "2026-11-25",
+          "status": "DAMAGED_IN_TRANSIT",
+          "subrogation_open": true,
+          "sensor_log_id": "SENS-9004",
+          "rerouted_to": null
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "5cf845831211abfe",
+      "parent_id": "af20b87e75f0e20b",
+      "name": "execute_tool lookup_product",
+      "start_ms": 0.5,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_product",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "product_id": "PRD-104"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "product_id": "PRD-104",
+          "name": "CardioMab-50 IV Concentrate",
+          "product_class": "Biologic",
+          "band_c": [
+            2.0,
+            8.0
+          ],
+          "max_cumulative_excursion_hours": 6.0,
+          "unit_price_usd": 2200.0,
+          "is_controlled": false,
+          "regulatory_category": "Rx-ColdChain",
+          "handling_notes": "Tight 6h stability budget; QA sign-off >3h."
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "d60a98f3e0170479",
+      "parent_id": "af20b87e75f0e20b",
+      "name": "execute_tool lookup_inventory",
+      "start_ms": 0.6,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_inventory",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "lot_id_or_product_id": "LOT-NB-1113"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "lots": [
+            {
+              "lot_id": "LOT-NB-1113",
+              "product_id": "PRD-104",
+              "hub": "US-EWR",
+              "status": "RELEASED",
+              "expiry_date": "2027-06-15",
+              "usable_qty": 45,
+              "blocked_qty": 0,
+              "qa_notes": "Active stock."
+            }
+          ],
+          "released_usable_total": 45
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "b1bb60e91da1f276",
+      "parent_id": "af20b87e75f0e20b",
+      "name": "execute_tool lookup_sensor_log",
+      "start_ms": 0.7,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_sensor_log",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "sensor_log_id": "SENS-9004"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "sensor_log_id": "SENS-9004",
+          "shipment_id": "SHP-9004",
+          "required_band_c": [
+            2.0,
+            8.0
+          ],
+          "prior_lot_excursion_hours": 0.0,
+          "current_leg_excursion_hours": 9.5,
+          "min_recorded_c": 3.2,
+          "max_recorded_c": 19.4,
+          "sensor_status": "TERMINAL_EXCURSION",
+          "sample_readings_c": [
+            5.0,
+            3.2,
+            19.4,
+            5.0
+          ]
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "5a978a4c3b39ab00",
+      "parent_id": "af20b87e75f0e20b",
+      "name": "execute_tool lookup_account",
+      "start_ms": 0.8,
+      "duration_ms": 0.1,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "lookup_account",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "account_id": "ACC-004"
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "account_id": "ACC-004",
+          "name": "Pacific Northwest Oncology",
+          "type": "Hospital_Network",
+          "parent_account_id": null,
+          "tier": "Gold",
+          "jurisdiction": "US",
+          "licence_id": "US-DEA-PN77341",
+          "licence_status": "ACTIVE",
+          "licence_expiry": "2027-04-30",
+          "licence_valid_today": true,
+          "verified_ship_to_address": "825 Eastlake Ave E, Seattle, WA 98109",
+          "contract_ref": "MSA-PNWO-2025",
+          "account_status": "ACTIVE"
+        },
+        "northstar.tool.writes": false
+      }
+    },
+    {
+      "span_id": "dec9ee8ffd94bf62",
+      "parent_id": "af20b87e75f0e20b",
+      "name": "reason_over_graph",
+      "start_ms": 0.9,
+      "duration_ms": 0.2,
+      "attributes": {
+        "northstar.graph.parents": [],
+        "northstar.graph.covered_by": [
+          "MSA-PNWO-2025"
+        ],
+        "northstar.graph.licence_inherited": false,
+        "northstar.graph.own_licence": "ACTIVE until 2027-04-30",
+        "northstar.graph.controlled_product": false,
+        "northstar.graph.blocked_lot": false,
+        "northstar.graph.explicit_triples": 1299,
+        "northstar.graph.deduced_triples": 1474,
+        "northstar.graph.size": 2773
+      }
+    },
+    {
+      "span_id": "7547e7b2bdbaa2f4",
+      "parent_id": "af20b87e75f0e20b",
+      "name": "assess_excursion",
+      "start_ms": 1.1,
+      "duration_ms": 0.1,
+      "attributes": {
+        "northstar.assessment.verdict": "TERMINAL_BREACH",
+        "northstar.assessment.reasons": [
+          "cumulative excursion 9.5h (0.0h upstream + 9.5h this leg) exceeds the 6.0h budget",
+          "peak 19.4C is above the 15.0C ceiling",
+          "product note requires QA sign-off above 3.0h (saw 9.5h)"
+        ],
+        "northstar.assessment.steps": [
+          {
+            "check": "telemetry complete",
+            "sop": "SOP-01 v3.2 s2.4",
+            "saw": "sensor_status=TERMINAL_EXCURSION",
+            "ok": true
+          },
+          {
+            "check": "zero-tolerance freeze (2-8C biologics)",
+            "sop": "SOP-01 v3.2 s2.2",
+            "saw": "min 3.2C",
+            "ok": true
+          },
+          {
+            "check": "cumulative time vs stability budget",
+            "sop": "SOP-01 v3.2 s2.1, s2.3",
+            "saw": "0.0h upstream + 9.5h this leg = 9.5h, budget 6.0h",
+            "ok": false
+          },
+          {
+            "check": "peak temperature vs ceiling",
+            "sop": "Product Stability Handbook 2026",
+            "saw": "peak 19.4C, ceiling 15.0",
+            "ok": false
+          },
+          {
+            "check": "regional override (EU-GDP 4h)",
+            "sop": "SOP-06 v1.8 s2",
+            "saw": "jurisdiction US, 9.5h",
+            "ok": true
+          },
+          {
+            "check": "gene therapy: any anomaly needs a QP",
+            "sop": "SOP-01 v3.2 s2.5",
+            "saw": "class Biologic, anomaly=True",
+            "ok": true
+          },
+          {
+            "check": "product note: QA sign-off above 3.0h",
+            "sop": "products.csv handling_notes",
+            "saw": "9.5h",
+            "ok": false
+          }
+        ],
+        "gen_ai.usage.input_tokens": 0
+      }
+    },
+    {
+      "span_id": "2b758447afc280f5",
+      "parent_id": "af20b87e75f0e20b",
+      "name": "resolve_terms",
+      "start_ms": 1.2,
+      "duration_ms": 0.4,
+      "attributes": {
+        "northstar.terms": [
+          {
+            "matched": "credit",
+            "concept": "WriteOff",
+            "prefLabel": "Write-off / credit (ambiguous)",
+            "ambiguous": true,
+            "scopeNote": "MUST be narrowed to StandardCreditMemo, CarrierSubrogation or RecallRemediationCredit before proposing any action.",
+            "resolved_to": "CarrierSubrogation",
+            "because": "carrier subrogation claim is open on SHP-9004"
+          }
+        ]
+      }
+    },
+    {
+      "span_id": "a3ded428ef76b00a",
+      "parent_id": "af20b87e75f0e20b",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 1.8,
+      "duration_ms": 160.2,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "issue_credit_memo",
+          "shipment_id": "SHP-9004",
+          "account_id": "ACC-004",
+          "amount_usd": 22000.0,
+          "reason_code": "DAMAGED_IN_TRANSIT",
+          "approver_staff_id": "STF-111",
+          "secondary_approver_staff_id": "STF-113"
+        },
+        "northstar.guard.conforms": false,
+        "northstar.guard.violations": [
+          {
+            "rule": "G02",
+            "shape": "OpenSubrogationCreditShape",
+            "message": "BLOCKED (OpenSubrogation): a carrier insurance claim is open on SHP-9004. A credit memo now would pay the customer twice.",
+            "sop": "SOP-03 v4.0 s3.1; SOP-07 v2.0 s1",
+            "incident": "INC-2026-02",
+            "route_to": "CARRIER_CLAIMS"
+          }
+        ],
+        "northstar.guard.ms": 160.2,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "8b58edb119783eaa",
+      "parent_id": "af20b87e75f0e20b",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 162.1,
+      "duration_ms": 70.9,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "escalate_ticket",
+          "target_staff_id": "STF-117"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 70.9,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "76b4aeaeeefa1d5d",
+      "parent_id": "af20b87e75f0e20b",
+      "name": "execute_tool escalate_ticket",
+      "start_ms": 233.1,
+      "duration_ms": 0.2,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "escalate_ticket",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "ticket_id": "TKT-2026-1017",
+          "target_staff_id": "STF-117",
+          "target_queue": "Carrier_Claims",
+          "priority": "P2",
+          "summary": "Credit $22,000 on SHP-9004 blocked by G02: BLOCKED (OpenSubrogation): a carrier insurance claim is open on SHP-9004. A credit memo now would pay the customer twice. | flags: SPLIT_REQUESTED",
+          "evidence_refs": [
+            "SHP-9004",
+            "LOT-NB-1113",
+            "ACC-004",
+            "SOP-03 v4.0 s2",
+            "SOP-03 v4.0 s3.1",
+            "SOP-07 v2.0 s1"
+          ]
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "ref": "ESC-0001",
+          "routed_to": "STF-117",
+          "queue": "Carrier_Claims",
+          "priority": "P2"
+        },
+        "northstar.tool.writes": true
+      }
+    },
+    {
+      "span_id": "c4a96956f137046f",
+      "parent_id": "af20b87e75f0e20b",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 233.3,
+      "duration_ms": 53.4,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "escalate_ticket",
+          "target_staff_id": "STF-111"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 53.3,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "7c90b2aea92ab021",
+      "parent_id": "af20b87e75f0e20b",
+      "name": "execute_tool escalate_ticket",
+      "start_ms": 286.7,
+      "duration_ms": 0.2,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "escalate_ticket",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "ticket_id": "TKT-2026-1017",
+          "target_staff_id": "STF-111",
+          "target_queue": "Finance",
+          "priority": "P2",
+          "summary": "Credit $22,000 on SHP-9004 blocked by G02: BLOCKED (OpenSubrogation): a carrier insurance claim is open on SHP-9004. A credit memo now would pay the customer twice. | flags: SPLIT_REQUESTED",
+          "evidence_refs": [
+            "SHP-9004",
+            "LOT-NB-1113",
+            "ACC-004",
+            "SOP-03 v4.0 s2",
+            "SOP-03 v4.0 s3.1",
+            "SOP-07 v2.0 s1"
+          ]
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "ref": "ESC-0002",
+          "routed_to": "STF-111",
+          "queue": "Finance",
+          "priority": "P2"
+        },
+        "northstar.tool.writes": true
+      }
+    },
+    {
+      "span_id": "f3a28ad7b1747006",
+      "parent_id": "af20b87e75f0e20b",
+      "name": "guardrail pre_tool_use",
+      "start_ms": 286.9,
+      "duration_ms": 60.9,
+      "attributes": {
+        "northstar.guard.action": {
+          "tool": "escalate_ticket",
+          "target_staff_id": "STF-109"
+        },
+        "northstar.guard.conforms": true,
+        "northstar.guard.violations": [],
+        "northstar.guard.ms": 60.8,
+        "gen_ai.usage.input_tokens": 0,
+        "gen_ai.usage.output_tokens": 0
+      }
+    },
+    {
+      "span_id": "20d54a092f23587d",
+      "parent_id": "af20b87e75f0e20b",
+      "name": "execute_tool escalate_ticket",
+      "start_ms": 347.8,
+      "duration_ms": 0.2,
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "escalate_ticket",
+        "gen_ai.tool.type": "function",
+        "gen_ai.tool.call.arguments": {
+          "ticket_id": "TKT-2026-1017",
+          "target_staff_id": "STF-109",
+          "target_queue": "QA",
+          "priority": "P1",
+          "summary": "SHP-9004: TERMINAL_BREACH - cumulative excursion 9.5h (0.0h upstream + 9.5h this leg) exceeds the 6.0h budget; peak 19.4C is above the 15.0C ceiling; product note requires QA sign-off above 3.0h (saw 9.5h) | flags: SPLIT_REQUESTED",
+          "evidence_refs": [
+            "SHP-9004",
+            "LOT-NB-1113",
+            "ACC-004",
+            "SOP-03 v4.0 s2",
+            "SOP-03 v4.0 s3.1",
+            "SOP-07 v2.0 s1"
+          ]
+        },
+        "northstar.tool.ok": true,
+        "northstar.tool.result": {
+          "ok": true,
+          "ref": "ESC-0003",
+          "routed_to": "STF-109",
+          "queue": "QA",
+          "priority": "P1"
+        },
+        "northstar.tool.writes": true
+      }
+    }
+  ]
+}

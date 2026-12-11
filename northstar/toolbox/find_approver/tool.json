@@ -1,0 +1,53 @@
+{
+  "name": "find_approver",
+  "title": "Find who can approve",
+  "category": "read",
+  "description": "The active staff member for a role in a region, plus anyone in that role who is away. Use this instead of remembering names: people go on leave.",
+  "writes": false,
+  "version": "0.1.0",
+  "services": [
+    "lookup_staff"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "role": {
+        "type": "string",
+        "enum": [
+          "Tier1_Support_Agent",
+          "Ops_Team_Lead",
+          "QA_Qualified_Person",
+          "Finance_Controller",
+          "VP_Operations",
+          "Compliance_Officer",
+          "Carrier_Claims_Specialist"
+        ]
+      },
+      "jurisdiction": {
+        "type": "string",
+        "enum": [
+          "US",
+          "EU",
+          "IN"
+        ]
+      }
+    },
+    "required": [
+      "role",
+      "jurisdiction"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "role": "Ops_Team_Lead",
+    "jurisdiction": "IN"
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "previewFirst": false
+  },
+  "policy": {
+    "timeout_s": 30,
+    "retries": 2
+  }
+}
