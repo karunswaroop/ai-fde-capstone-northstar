@@ -108,15 +108,15 @@
     "text": "Hello,\n\nSHP-9017: 6 x ElisaPro-Kit Reagent Box, shipped 2026-11-28 from IN-HYD with BlueDart-Cold. Current status: delivered. Lot LOT-NB-5506 (released, expires 2027-10-31).\n\nOur logger for SHP-9017 recorded 3.6C to 6.4C throughout, inside the required 2.0C to 8.0C band.\n\nNorthstar Customer Operations"
   },
   "citations": [],
-  "latency_ms": 14.6,
-  "trace_id": "a57c2bd704dd8686ec00f90a6fc24d2b",
+  "latency_ms": 1.1,
+  "trace_id": "22b16793b3af11dedf08c37eb49d0c7b",
   "spans": [
     {
-      "span_id": "1d9e2caa8022b354",
+      "span_id": "b5516e4d49e5eeb5",
       "parent_id": null,
       "name": "invoke_agent Northstar Ops Desk",
       "start_ms": 0.0,
-      "duration_ms": 14.6,
+      "duration_ms": 1.1,
       "attributes": {
         "gen_ai.operation.name": "invoke_agent",
         "gen_ai.agent.name": "Northstar Ops Desk",
@@ -128,11 +128,11 @@
       }
     },
     {
-      "span_id": "c367cd99a43cedaa",
-      "parent_id": "1d9e2caa8022b354",
+      "span_id": "d244985dc55f0173",
+      "parent_id": "b5516e4d49e5eeb5",
       "name": "read_ticket",
       "start_ms": 0.1,
-      "duration_ms": 12.7,
+      "duration_ms": 0.1,
       "attributes": {
         "northstar.form": {
           "requests": [
@@ -160,8 +160,8 @@
       }
     },
     {
-      "span_id": "1bbee74c7efb879f",
-      "parent_id": "c367cd99a43cedaa",
+      "span_id": "bc8fd634031f1913",
+      "parent_id": "d244985dc55f0173",
       "name": "classify keyword-rules",
       "start_ms": 0.1,
       "duration_ms": 0.1,
@@ -184,10 +184,10 @@
       }
     },
     {
-      "span_id": "c21ad71e16ce17ad",
-      "parent_id": "1d9e2caa8022b354",
+      "span_id": "0d6946c2734aedbb",
+      "parent_id": "b5516e4d49e5eeb5",
       "name": "execute_tool lookup_shipment",
-      "start_ms": 12.9,
+      "start_ms": 0.2,
       "duration_ms": 0.1,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
@@ -217,11 +217,11 @@
       }
     },
     {
-      "span_id": "528c3e9112a8a711",
-      "parent_id": "1d9e2caa8022b354",
+      "span_id": "7ffe9b966a54ff8b",
+      "parent_id": "b5516e4d49e5eeb5",
       "name": "execute_tool lookup_product",
-      "start_ms": 13.0,
-      "duration_ms": 0.1,
+      "start_ms": 0.3,
+      "duration_ms": 0.0,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "lookup_product",
@@ -249,11 +249,11 @@
       }
     },
     {
-      "span_id": "9790c691ebf6e7e9",
-      "parent_id": "1d9e2caa8022b354",
+      "span_id": "d20d9c8000a1d554",
+      "parent_id": "b5516e4d49e5eeb5",
       "name": "execute_tool lookup_inventory",
-      "start_ms": 13.1,
-      "duration_ms": 0.1,
+      "start_ms": 0.3,
+      "duration_ms": 0.0,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "lookup_inventory",
@@ -282,11 +282,11 @@
       }
     },
     {
-      "span_id": "b9f5576b5733d0b1",
-      "parent_id": "1d9e2caa8022b354",
+      "span_id": "ad9352b806b43e2b",
+      "parent_id": "b5516e4d49e5eeb5",
       "name": "execute_tool lookup_sensor_log",
-      "start_ms": 13.2,
-      "duration_ms": 0.1,
+      "start_ms": 0.4,
+      "duration_ms": 0.0,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "lookup_sensor_log",
@@ -319,11 +319,11 @@
       }
     },
     {
-      "span_id": "d561b24c5715c79e",
-      "parent_id": "1d9e2caa8022b354",
+      "span_id": "68439e56b5438e29",
+      "parent_id": "b5516e4d49e5eeb5",
       "name": "execute_tool lookup_account",
-      "start_ms": 13.3,
-      "duration_ms": 0.1,
+      "start_ms": 0.5,
+      "duration_ms": 0.0,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "lookup_account",
@@ -352,11 +352,11 @@
       }
     },
     {
-      "span_id": "e97679f013002aa7",
-      "parent_id": "1d9e2caa8022b354",
+      "span_id": "65740f302fe3cbcf",
+      "parent_id": "b5516e4d49e5eeb5",
       "name": "reason_over_graph",
-      "start_ms": 13.4,
-      "duration_ms": 0.2,
+      "start_ms": 0.5,
+      "duration_ms": 0.1,
       "attributes": {
         "northstar.graph.parents": [
           "ACC-008"
@@ -374,10 +374,10 @@
       }
     },
     {
-      "span_id": "ebf3d84d30d8d300",
-      "parent_id": "1d9e2caa8022b354",
+      "span_id": "429e1da0ede786b9",
+      "parent_id": "b5516e4d49e5eeb5",
       "name": "assess_excursion",
-      "start_ms": 13.5,
+      "start_ms": 0.8,
       "duration_ms": 0.0,
       "attributes": {
         "northstar.assessment.verdict": "NO_EXCURSION",
@@ -426,11 +426,11 @@
       }
     },
     {
-      "span_id": "91127307f4b08d8f",
-      "parent_id": "1d9e2caa8022b354",
+      "span_id": "0c64a0a873a790fc",
+      "parent_id": "b5516e4d49e5eeb5",
       "name": "resolve_terms",
-      "start_ms": 13.6,
-      "duration_ms": 0.9,
+      "start_ms": 0.8,
+      "duration_ms": 0.2,
       "attributes": {
         "northstar.terms": []
       }

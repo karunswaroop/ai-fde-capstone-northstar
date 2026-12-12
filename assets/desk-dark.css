@@ -1,0 +1,17 @@
+/* Dark mode: same roles, re-tuned so the status colours still read on a dark ground. */
+:root {
+  --ink: #E6EDF2;
+  --muted: #93A4B1;
+  --line: #2A3A46;
+  --paper: #16222B;
+  --wash: #22313C;
+  --cold: #4FB3D1;
+  --cold-soft: #17333E;
+  --ok: #4CC38A;      --ok-soft: #14301F;
+  --wait: #E0A648;    --wait-soft: #37290F;
+  --stop: #F0766A;    --stop-soft: #3A1B18;
+  --none: #9AA8B4;    --none-soft: #24313B;
+  --hover: #1B2933;   --prior: #3F6E7F;   --dash: #3A4B58;
+  --ok-line: #24553A; --wait-line: #5C4519; --stop-line: #6B2F29;
+  --shadow: rgba(0, 0, 0, 0.4);
+}

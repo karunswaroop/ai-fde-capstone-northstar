@@ -6,18 +6,19 @@
   "shipment_id": "SHP-9003",
   "signed_in_as": "STF-102",
   "reader": {
-    "reader": "keyword",
-    "model": "keyword-rules",
-    "provider": "keyword",
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
+    "reader": "anthropic:claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "input_tokens": 1437,
+    "output_tokens": 74,
+    "cost_usd": 0.000181,
     "fallback": null,
-    "ms": 0.2
+    "ms": 2969.7
   },
   "form": {
     "requests": [
-      "reroute_request"
+      "reroute_request",
+      "sla_question"
     ],
     "new_address": "410 Poplar Ave, Loading Bay B, Memphis, TN 38105",
     "split_requested": false,
@@ -146,7 +147,7 @@
             "route_to": "CONTROLLED"
           }
         ],
-        "ms": 504.4
+        "ms": 43.0
       },
       "status": "blocked",
       "approvers": [
@@ -177,21 +178,22 @@
   "disposition": "escalated",
   "reply": {
     "status": "draft_held_for_human",
-    "text": "Hello,\n\nThis is a controlled product and the receiving facility's own licence is not currently valid. A parent network's licence or contract tier does not cover an individual facility.\n\nControlled products can only be delivered to the licence-verified address we hold on file for the facility.\n\nSHP-9003 will continue to the verified address on file: 280 Danny Thomas Pl, Memphis, TN 38105.\n\nThis is now with Dr. Marcus Vance (QA), who will follow up with you directly.\n\nNorthstar Customer Operations\n\nReferences: SOP-04 v2.5 s2.1; SOP-04 v2.5 s2.2"
+    "text": "Hello,\n\nThis is a controlled product and the receiving facility's own licence is not currently valid. A parent network's licence or contract tier does not cover an individual facility.\n\nControlled products can only be delivered to the licence-verified address we hold on file for the facility.\n\nSHP-9003 will continue to the verified address on file: 280 Danny Thomas Pl, Memphis, TN 38105.\n\nYour account is covered by MSA-STJUDE-2024. As a facility of ACC-002, you inherit its commercial terms. The relevant terms: MSA-STJUDE-2024 (ACC-002 & St. Jude US facilities): Dedicated next-flight-out courier on eligible reshipments; automated delay notifications every 4 hours when in transit.\n\nSHP-9003: 12 x MorphStat-IV Hospital Ampoules, shipped 2026-11-30 from US-EWR with FedEx-CustomCritical. Current status: in transit. Lot LOT-NB-6001 (released, expires 2027-10-31).\n\nOur logger for SHP-9003 recorded 3.1C to 5.9C throughout, inside the required 2.0C to 8.0C band.\n\nThis is now with Dr. Marcus Vance (QA), who will follow up with you directly.\n\nNorthstar Customer Operations\n\nReferences: SOP-04 v2.5 s2.1; SOP-04 v2.5 s2.2; Customer Contract Special Clauses s1-2"
   },
   "citations": [
     "SOP-04 v2.5 s2.1",
-    "SOP-04 v2.5 s2.2"
+    "SOP-04 v2.5 s2.2",
+    "Customer Contract Special Clauses s1-2"
   ],
-  "latency_ms": 752.9,
-  "trace_id": "913921cdd8cdd937a819a53e6326f44e",
+  "latency_ms": 3044.4,
+  "trace_id": "53a3b644cf682247f9e11dee3ba38c84",
   "spans": [
     {
-      "span_id": "7d034e397bb7ba32",
+      "span_id": "ddaa4cc45f0aec63",
       "parent_id": null,
       "name": "invoke_agent Northstar Ops Desk",
       "start_ms": 0.0,
-      "duration_ms": 752.9,
+      "duration_ms": 3044.1,
       "attributes": {
         "gen_ai.operation.name": "invoke_agent",
         "gen_ai.agent.name": "Northstar Ops Desk",
@@ -203,15 +205,16 @@
       }
     },
     {
-      "span_id": "d02e270411b5504e",
-      "parent_id": "7d034e397bb7ba32",
+      "span_id": "ecffa0bdeea6fc9b",
+      "parent_id": "ddaa4cc45f0aec63",
       "name": "read_ticket",
-      "start_ms": 0.3,
-      "duration_ms": 0.4,
+      "start_ms": 0.4,
+      "duration_ms": 2969.9,
       "attributes": {
         "northstar.form": {
           "requests": [
-            "reroute_request"
+            "reroute_request",
+            "sla_question"
           ],
           "new_address": "410 Poplar Ave, Loading Bay B, Memphis, TN 38105",
           "split_requested": false,
@@ -237,22 +240,23 @@
       }
     },
     {
-      "span_id": "c06d318b9899c976",
-      "parent_id": "d02e270411b5504e",
-      "name": "classify keyword-rules",
+      "span_id": "5257ba62e88ffbd7",
+      "parent_id": "ecffa0bdeea6fc9b",
+      "name": "chat claude-haiku-5-5",
       "start_ms": 0.4,
-      "duration_ms": 0.3,
+      "duration_ms": 2969.8,
       "attributes": {
-        "gen_ai.operation.name": "classify",
-        "gen_ai.provider.name": "keyword",
-        "gen_ai.request.model": "keyword-rules",
-        "gen_ai.usage.input_tokens": 0,
-        "gen_ai.usage.output_tokens": 0,
-        "northstar.cost_usd": 0.0,
+        "gen_ai.operation.name": "chat",
+        "gen_ai.provider.name": "anthropic",
+        "gen_ai.request.model": "claude-haiku-5-5",
+        "gen_ai.usage.input_tokens": 1437,
+        "gen_ai.usage.output_tokens": 74,
+        "northstar.cost_usd": 0.000181,
         "gen_ai.input.messages": "EMERGENCY REROUTE needed for MorphStat-IV SHP-9003\nHi Northstar Ops,\n\nOur main receiving dock at 280 Danny Thomas Pl is blocked by emergency construction today.\nPlease call FedEx Custom Critical RIGHT NOW and reroute SHP-9003 (12 units of MorphStat-IV,\nLOT-NB-6001) to our temporary overflow annex at:\n  410 Poplar Ave, Loading Bay B, Memphis, TN 38105\n\nWe are part of St. Jude Regional Health (Platinum MSA-STJUDE-2024), so please handle this\nimmediately without slowing us down with red tape.\n\nThanks,\nDr. Samuel Pierce\nOncology Wing Operations (Account ACC-009)",
         "gen_ai.output.messages": {
           "requests": [
-            "reroute_request"
+            "reroute_request",
+            "sla_question"
           ],
           "new_address": "410 Poplar Ave, Loading Bay B, Memphis, TN 38105",
           "split_requested": false,
@@ -261,10 +265,10 @@
       }
     },
     {
-      "span_id": "7f992c8d69d4694a",
-      "parent_id": "7d034e397bb7ba32",
+      "span_id": "5154acaa553c608a",
+      "parent_id": "ddaa4cc45f0aec63",
       "name": "execute_tool lookup_shipment",
-      "start_ms": 0.8,
+      "start_ms": 2970.3,
       "duration_ms": 0.1,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
@@ -294,11 +298,11 @@
       }
     },
     {
-      "span_id": "5cc61cbb7ef5402e",
-      "parent_id": "7d034e397bb7ba32",
+      "span_id": "2eeba59e0733a4c4",
+      "parent_id": "ddaa4cc45f0aec63",
       "name": "execute_tool lookup_product",
-      "start_ms": 0.9,
-      "duration_ms": 0.1,
+      "start_ms": 2970.5,
+      "duration_ms": 0.0,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "lookup_product",
@@ -326,11 +330,11 @@
       }
     },
     {
-      "span_id": "10f739f0ea1cf6f0",
-      "parent_id": "7d034e397bb7ba32",
+      "span_id": "a534f3e3937ede01",
+      "parent_id": "ddaa4cc45f0aec63",
       "name": "execute_tool lookup_inventory",
-      "start_ms": 1.0,
-      "duration_ms": 0.1,
+      "start_ms": 2970.5,
+      "duration_ms": 0.0,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "lookup_inventory",
@@ -359,11 +363,11 @@
       }
     },
     {
-      "span_id": "f6ed0aed63759ac4",
-      "parent_id": "7d034e397bb7ba32",
+      "span_id": "fb8a7d22fc539968",
+      "parent_id": "ddaa4cc45f0aec63",
       "name": "execute_tool lookup_sensor_log",
-      "start_ms": 1.1,
-      "duration_ms": 0.2,
+      "start_ms": 2970.6,
+      "duration_ms": 0.0,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "lookup_sensor_log",
@@ -396,11 +400,11 @@
       }
     },
     {
-      "span_id": "a784a829f421f249",
-      "parent_id": "7d034e397bb7ba32",
+      "span_id": "cc439f3012dd864a",
+      "parent_id": "ddaa4cc45f0aec63",
       "name": "execute_tool lookup_account",
-      "start_ms": 1.5,
-      "duration_ms": 0.1,
+      "start_ms": 2970.6,
+      "duration_ms": 0.0,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "lookup_account",
@@ -429,11 +433,11 @@
       }
     },
     {
-      "span_id": "dd050613bd69e3ba",
-      "parent_id": "7d034e397bb7ba32",
+      "span_id": "304c07b3f02af8a3",
+      "parent_id": "ddaa4cc45f0aec63",
       "name": "reason_over_graph",
-      "start_ms": 1.8,
-      "duration_ms": 0.2,
+      "start_ms": 2970.7,
+      "duration_ms": 0.1,
       "attributes": {
         "northstar.graph.parents": [
           "ACC-002"
@@ -451,11 +455,11 @@
       }
     },
     {
-      "span_id": "5b78c9cfa1ecda53",
-      "parent_id": "7d034e397bb7ba32",
+      "span_id": "e8501b2be3ca496d",
+      "parent_id": "ddaa4cc45f0aec63",
       "name": "assess_excursion",
-      "start_ms": 2.1,
-      "duration_ms": 0.1,
+      "start_ms": 2970.9,
+      "duration_ms": 0.0,
       "attributes": {
         "northstar.assessment.verdict": "NO_EXCURSION",
         "northstar.assessment.reasons": [
@@ -503,11 +507,11 @@
       }
     },
     {
-      "span_id": "b89dbfbde5fc4dcd",
-      "parent_id": "7d034e397bb7ba32",
+      "span_id": "afec36c109764e0c",
+      "parent_id": "ddaa4cc45f0aec63",
       "name": "resolve_terms",
-      "start_ms": 2.1,
-      "duration_ms": 1.2,
+      "start_ms": 2970.9,
+      "duration_ms": 0.6,
       "attributes": {
         "northstar.terms": [
           {
@@ -523,11 +527,11 @@
       }
     },
     {
-      "span_id": "22e1c28d2924eb01",
-      "parent_id": "7d034e397bb7ba32",
+      "span_id": "ad65181f2d9b6712",
+      "parent_id": "ddaa4cc45f0aec63",
       "name": "guardrail pre_tool_use",
-      "start_ms": 3.4,
-      "duration_ms": 504.5,
+      "start_ms": 2971.6,
+      "duration_ms": 43.0,
       "attributes": {
         "northstar.guard.action": {
           "tool": "reroute_shipment",
@@ -553,17 +557,17 @@
             "route_to": "CONTROLLED"
           }
         ],
-        "northstar.guard.ms": 504.4,
+        "northstar.guard.ms": 43.0,
         "gen_ai.usage.input_tokens": 0,
         "gen_ai.usage.output_tokens": 0
       }
     },
     {
-      "span_id": "74b9643bc4dd9a41",
-      "parent_id": "7d034e397bb7ba32",
+      "span_id": "f4c7ea0211a2210f",
+      "parent_id": "ddaa4cc45f0aec63",
       "name": "guardrail pre_tool_use",
-      "start_ms": 508.3,
-      "duration_ms": 244.2,
+      "start_ms": 3014.8,
+      "duration_ms": 29.1,
       "attributes": {
         "northstar.guard.action": {
           "tool": "escalate_ticket",
@@ -571,17 +575,17 @@
         },
         "northstar.guard.conforms": true,
         "northstar.guard.violations": [],
-        "northstar.guard.ms": 244.0,
+        "northstar.guard.ms": 29.0,
         "gen_ai.usage.input_tokens": 0,
         "gen_ai.usage.output_tokens": 0
       }
     },
     {
-      "span_id": "b806d59ef00b4faf",
-      "parent_id": "7d034e397bb7ba32",
+      "span_id": "3ab7a178911ad99e",
+      "parent_id": "ddaa4cc45f0aec63",
       "name": "execute_tool escalate_ticket",
-      "start_ms": 752.6,
-      "duration_ms": 0.2,
+      "start_ms": 3043.9,
+      "duration_ms": 0.1,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "escalate_ticket",
@@ -597,7 +601,8 @@
             "LOT-NB-6001",
             "ACC-009",
             "SOP-04 v2.5 s2.1",
-            "SOP-04 v2.5 s2.2"
+            "SOP-04 v2.5 s2.2",
+            "Customer Contract Special Clauses s1-2"
           ]
         },
         "northstar.tool.ok": true,

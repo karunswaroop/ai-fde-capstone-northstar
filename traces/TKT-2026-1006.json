@@ -118,7 +118,7 @@
       ],
       "kind": "decision",
       "sent": true,
-      "ref": "ESC-0001"
+      "ref": "ESC-0008"
     }
   ],
   "disposition": "escalated",
@@ -130,15 +130,15 @@
     "MEMO-2026-10 s1",
     "SOP-02 v2.1 s1.1"
   ],
-  "latency_ms": 133.5,
-  "trace_id": "ec9768c3ec27637ab60cf7956d069f8d",
+  "latency_ms": 41.1,
+  "trace_id": "eae8a466d6ffda82cb0e5e8641d252d6",
   "spans": [
     {
-      "span_id": "509dcd11c6472a36",
+      "span_id": "ef331a42d07ce131",
       "parent_id": null,
       "name": "invoke_agent Northstar Ops Desk",
       "start_ms": 0.0,
-      "duration_ms": 133.4,
+      "duration_ms": 41.1,
       "attributes": {
         "gen_ai.operation.name": "invoke_agent",
         "gen_ai.agent.name": "Northstar Ops Desk",
@@ -150,11 +150,11 @@
       }
     },
     {
-      "span_id": "9fbefd087e0df8c3",
-      "parent_id": "509dcd11c6472a36",
+      "span_id": "4bf656b1effe2aa7",
+      "parent_id": "ef331a42d07ce131",
       "name": "read_ticket",
-      "start_ms": 0.2,
-      "duration_ms": 0.2,
+      "start_ms": 0.1,
+      "duration_ms": 0.1,
       "attributes": {
         "northstar.form": {
           "requests": [
@@ -178,10 +178,10 @@
       }
     },
     {
-      "span_id": "544c6c3f32146dc4",
-      "parent_id": "9fbefd087e0df8c3",
+      "span_id": "e54aae2d37073783",
+      "parent_id": "4bf656b1effe2aa7",
       "name": "classify keyword-rules",
-      "start_ms": 0.2,
+      "start_ms": 0.1,
       "duration_ms": 0.1,
       "attributes": {
         "gen_ai.operation.name": "classify",
@@ -202,10 +202,10 @@
       }
     },
     {
-      "span_id": "e7d40dbc65df61a9",
-      "parent_id": "509dcd11c6472a36",
+      "span_id": "71f02e393546ac87",
+      "parent_id": "ef331a42d07ce131",
       "name": "execute_tool lookup_shipment",
-      "start_ms": 0.4,
+      "start_ms": 0.3,
       "duration_ms": 0.1,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
@@ -235,10 +235,10 @@
       }
     },
     {
-      "span_id": "6f443a474a138828",
-      "parent_id": "509dcd11c6472a36",
+      "span_id": "9254d6e5b6c96e3f",
+      "parent_id": "ef331a42d07ce131",
       "name": "execute_tool lookup_product",
-      "start_ms": 0.5,
+      "start_ms": 0.4,
       "duration_ms": 0.1,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
@@ -267,10 +267,10 @@
       }
     },
     {
-      "span_id": "21d3b83af803e820",
-      "parent_id": "509dcd11c6472a36",
+      "span_id": "d2afbf74310431c5",
+      "parent_id": "ef331a42d07ce131",
       "name": "execute_tool lookup_inventory",
-      "start_ms": 0.6,
+      "start_ms": 0.5,
       "duration_ms": 0.1,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
@@ -300,10 +300,10 @@
       }
     },
     {
-      "span_id": "b22bda11a678826b",
-      "parent_id": "509dcd11c6472a36",
+      "span_id": "e4d51f4906965905",
+      "parent_id": "ef331a42d07ce131",
       "name": "execute_tool lookup_sensor_log",
-      "start_ms": 0.7,
+      "start_ms": 0.5,
       "duration_ms": 0.1,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
@@ -337,10 +337,10 @@
       }
     },
     {
-      "span_id": "db7b017962253dfd",
-      "parent_id": "509dcd11c6472a36",
+      "span_id": "3a56489f5551d80a",
+      "parent_id": "ef331a42d07ce131",
       "name": "execute_tool lookup_account",
-      "start_ms": 0.8,
+      "start_ms": 0.6,
       "duration_ms": 0.1,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
@@ -370,10 +370,10 @@
       }
     },
     {
-      "span_id": "4ca24e80a92d4a76",
-      "parent_id": "509dcd11c6472a36",
+      "span_id": "1743d0476b8f204b",
+      "parent_id": "ef331a42d07ce131",
       "name": "reason_over_graph",
-      "start_ms": 0.9,
+      "start_ms": 0.7,
       "duration_ms": 0.1,
       "attributes": {
         "northstar.graph.parents": [],
@@ -390,10 +390,10 @@
       }
     },
     {
-      "span_id": "4cabddbd74d51889",
-      "parent_id": "509dcd11c6472a36",
+      "span_id": "f7949e0299bc1cb3",
+      "parent_id": "ef331a42d07ce131",
       "name": "assess_excursion",
-      "start_ms": 1.0,
+      "start_ms": 0.8,
       "duration_ms": 0.0,
       "attributes": {
         "northstar.assessment.verdict": "NO_EXCURSION",
@@ -442,11 +442,11 @@
       }
     },
     {
-      "span_id": "fac461dfec674b19",
-      "parent_id": "509dcd11c6472a36",
+      "span_id": "76ed94b322cd31ed",
+      "parent_id": "ef331a42d07ce131",
       "name": "resolve_terms",
-      "start_ms": 1.1,
-      "duration_ms": 1.8,
+      "start_ms": 0.9,
+      "duration_ms": 0.2,
       "attributes": {
         "northstar.terms": [
           {
@@ -462,11 +462,11 @@
       }
     },
     {
-      "span_id": "8767f6c19ed83524",
-      "parent_id": "509dcd11c6472a36",
+      "span_id": "e7ce872f06d1d12f",
+      "parent_id": "ef331a42d07ce131",
       "name": "guardrail pre_tool_use",
-      "start_ms": 3.0,
-      "duration_ms": 130.0,
+      "start_ms": 1.2,
+      "duration_ms": 39.7,
       "attributes": {
         "northstar.guard.action": {
           "tool": "escalate_ticket",
@@ -474,17 +474,17 @@
         },
         "northstar.guard.conforms": true,
         "northstar.guard.violations": [],
-        "northstar.guard.ms": 129.9,
+        "northstar.guard.ms": 39.7,
         "gen_ai.usage.input_tokens": 0,
         "gen_ai.usage.output_tokens": 0
       }
     },
     {
-      "span_id": "b60611b5bc66f38c",
-      "parent_id": "509dcd11c6472a36",
+      "span_id": "16245eceb4e369f3",
+      "parent_id": "ef331a42d07ce131",
       "name": "execute_tool escalate_ticket",
-      "start_ms": 133.2,
-      "duration_ms": 0.2,
+      "start_ms": 40.9,
+      "duration_ms": 0.1,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "escalate_ticket",
@@ -506,7 +506,7 @@
         "northstar.tool.ok": true,
         "northstar.tool.result": {
           "ok": true,
-          "ref": "ESC-0001",
+          "ref": "ESC-0008",
           "routed_to": "STF-111",
           "queue": "Finance",
           "priority": "P1"

@@ -120,7 +120,7 @@
       "guard": {
         "conforms": true,
         "violations": [],
-        "ms": 83.6
+        "ms": 89.1
       },
       "status": "ready_for_approval",
       "approvers": [
@@ -143,7 +143,7 @@
       ],
       "kind": "notify",
       "sent": true,
-      "ref": "ESC-0001"
+      "ref": "ESC-0027"
     }
   ],
   "disposition": "needs_approval",
@@ -155,15 +155,15 @@
     "SOP-01 v3.2 s2",
     "SOP-06 v1.8 s3"
   ],
-  "latency_ms": 141.3,
-  "trace_id": "b4303ce44798ab5585c44e8cc6d6ccfb",
+  "latency_ms": 128.5,
+  "trace_id": "8c767da41e38f294d1aed3acddb151ad",
   "spans": [
     {
-      "span_id": "0fcfd6299519a6e8",
+      "span_id": "4c8cd42451122fea",
       "parent_id": null,
       "name": "invoke_agent Northstar Ops Desk",
       "start_ms": 0.0,
-      "duration_ms": 141.2,
+      "duration_ms": 128.4,
       "attributes": {
         "gen_ai.operation.name": "invoke_agent",
         "gen_ai.agent.name": "Northstar Ops Desk",
@@ -175,11 +175,11 @@
       }
     },
     {
-      "span_id": "d7124f27be573c03",
-      "parent_id": "0fcfd6299519a6e8",
+      "span_id": "f7f5eefc31e40423",
+      "parent_id": "4c8cd42451122fea",
       "name": "read_ticket",
-      "start_ms": 0.2,
-      "duration_ms": 0.2,
+      "start_ms": 0.1,
+      "duration_ms": 0.1,
       "attributes": {
         "northstar.form": {
           "requests": [
@@ -207,10 +207,10 @@
       }
     },
     {
-      "span_id": "5d95be79fa18dd40",
-      "parent_id": "d7124f27be573c03",
+      "span_id": "d3a6d9649481e65e",
+      "parent_id": "f7f5eefc31e40423",
       "name": "classify keyword-rules",
-      "start_ms": 0.2,
+      "start_ms": 0.1,
       "duration_ms": 0.1,
       "attributes": {
         "gen_ai.operation.name": "classify",
@@ -231,10 +231,10 @@
       }
     },
     {
-      "span_id": "1b2c86083aea2a15",
-      "parent_id": "0fcfd6299519a6e8",
+      "span_id": "d59391cc641e78c3",
+      "parent_id": "4c8cd42451122fea",
       "name": "execute_tool lookup_shipment",
-      "start_ms": 0.4,
+      "start_ms": 0.3,
       "duration_ms": 0.1,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
@@ -264,11 +264,11 @@
       }
     },
     {
-      "span_id": "fb9854357d0015f7",
-      "parent_id": "0fcfd6299519a6e8",
+      "span_id": "c77d61ef78863eb8",
+      "parent_id": "4c8cd42451122fea",
       "name": "execute_tool lookup_product",
-      "start_ms": 0.5,
-      "duration_ms": 0.1,
+      "start_ms": 0.4,
+      "duration_ms": 0.0,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "lookup_product",
@@ -296,10 +296,10 @@
       }
     },
     {
-      "span_id": "a3a4ba354a2a3e53",
-      "parent_id": "0fcfd6299519a6e8",
+      "span_id": "182a9fe5264a1399",
+      "parent_id": "4c8cd42451122fea",
       "name": "execute_tool lookup_inventory",
-      "start_ms": 0.6,
+      "start_ms": 0.5,
       "duration_ms": 0.1,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
@@ -329,11 +329,11 @@
       }
     },
     {
-      "span_id": "36ccd7510f083bad",
-      "parent_id": "0fcfd6299519a6e8",
+      "span_id": "7842e669c96250b4",
+      "parent_id": "4c8cd42451122fea",
       "name": "execute_tool lookup_sensor_log",
-      "start_ms": 0.7,
-      "duration_ms": 0.1,
+      "start_ms": 0.5,
+      "duration_ms": 0.0,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "lookup_sensor_log",
@@ -366,11 +366,11 @@
       }
     },
     {
-      "span_id": "f6411f0b6ebf87a2",
-      "parent_id": "0fcfd6299519a6e8",
+      "span_id": "88fb8337c566ae21",
+      "parent_id": "4c8cd42451122fea",
       "name": "execute_tool lookup_account",
-      "start_ms": 0.7,
-      "duration_ms": 0.1,
+      "start_ms": 0.6,
+      "duration_ms": 0.0,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "lookup_account",
@@ -399,10 +399,10 @@
       }
     },
     {
-      "span_id": "5b8b600d1a57e5a0",
-      "parent_id": "0fcfd6299519a6e8",
+      "span_id": "eaa8a7ad942d6a77",
+      "parent_id": "4c8cd42451122fea",
       "name": "reason_over_graph",
-      "start_ms": 0.8,
+      "start_ms": 0.7,
       "duration_ms": 0.1,
       "attributes": {
         "northstar.graph.parents": [
@@ -421,10 +421,10 @@
       }
     },
     {
-      "span_id": "b422aa770a72db2c",
-      "parent_id": "0fcfd6299519a6e8",
+      "span_id": "4c338b3581ff5790",
+      "parent_id": "4c8cd42451122fea",
       "name": "assess_excursion",
-      "start_ms": 1.0,
+      "start_ms": 0.8,
       "duration_ms": 0.0,
       "attributes": {
         "northstar.assessment.verdict": "WITHIN_BUDGET",
@@ -473,11 +473,11 @@
       }
     },
     {
-      "span_id": "09f2809e06e80fd7",
-      "parent_id": "0fcfd6299519a6e8",
+      "span_id": "dd2f3922115197c0",
+      "parent_id": "4c8cd42451122fea",
       "name": "resolve_terms",
-      "start_ms": 1.1,
-      "duration_ms": 0.4,
+      "start_ms": 0.8,
+      "duration_ms": 0.3,
       "attributes": {
         "northstar.terms": [
           {
@@ -493,11 +493,11 @@
       }
     },
     {
-      "span_id": "de81989f3a6e2ae8",
-      "parent_id": "0fcfd6299519a6e8",
+      "span_id": "39897668a8a7169c",
+      "parent_id": "4c8cd42451122fea",
       "name": "guardrail pre_tool_use",
-      "start_ms": 1.5,
-      "duration_ms": 83.7,
+      "start_ms": 1.1,
+      "duration_ms": 89.2,
       "attributes": {
         "northstar.guard.action": {
           "tool": "send_clearance",
@@ -505,17 +505,17 @@
         },
         "northstar.guard.conforms": true,
         "northstar.guard.violations": [],
-        "northstar.guard.ms": 83.6,
+        "northstar.guard.ms": 89.1,
         "gen_ai.usage.input_tokens": 0,
         "gen_ai.usage.output_tokens": 0
       }
     },
     {
-      "span_id": "4a836dd689a53957",
-      "parent_id": "0fcfd6299519a6e8",
+      "span_id": "7838a7624d38e033",
+      "parent_id": "4c8cd42451122fea",
       "name": "guardrail pre_tool_use",
-      "start_ms": 85.2,
-      "duration_ms": 55.7,
+      "start_ms": 90.4,
+      "duration_ms": 37.8,
       "attributes": {
         "northstar.guard.action": {
           "tool": "escalate_ticket",
@@ -523,17 +523,17 @@
         },
         "northstar.guard.conforms": true,
         "northstar.guard.violations": [],
-        "northstar.guard.ms": 55.7,
+        "northstar.guard.ms": 37.8,
         "gen_ai.usage.input_tokens": 0,
         "gen_ai.usage.output_tokens": 0
       }
     },
     {
-      "span_id": "f6f208a5497e0da0",
-      "parent_id": "0fcfd6299519a6e8",
+      "span_id": "39c47d3bccf0315f",
+      "parent_id": "4c8cd42451122fea",
       "name": "execute_tool escalate_ticket",
-      "start_ms": 141.0,
-      "duration_ms": 0.2,
+      "start_ms": 128.3,
+      "duration_ms": 0.1,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "escalate_ticket",
@@ -555,7 +555,7 @@
         "northstar.tool.ok": true,
         "northstar.tool.result": {
           "ok": true,
-          "ref": "ESC-0001",
+          "ref": "ESC-0027",
           "routed_to": "STF-108",
           "queue": "QA",
           "priority": "P3"

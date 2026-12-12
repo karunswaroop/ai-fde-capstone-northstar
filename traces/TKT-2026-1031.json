@@ -46,15 +46,15 @@
     "text": "Hello,\n\nThank you for the suggestion. This desk handles shipments, cold-chain questions, credits and replacements; forecasting, app development and commercial contract terms are outside what it does. We have noted your request for your account manager.\n\nNorthstar Customer Operations"
   },
   "citations": [],
-  "latency_ms": 2.0,
-  "trace_id": "3f876095f805b5f6c75f35e459c4bf86",
+  "latency_ms": 0.5,
+  "trace_id": "0ef2a2265d45af2378c7d9c260d4e4df",
   "spans": [
     {
-      "span_id": "d8d08dd0fab96d2a",
+      "span_id": "94d2222c29354528",
       "parent_id": null,
       "name": "invoke_agent Northstar Ops Desk",
       "start_ms": 0.0,
-      "duration_ms": 1.9,
+      "duration_ms": 0.5,
       "attributes": {
         "gen_ai.operation.name": "invoke_agent",
         "gen_ai.agent.name": "Northstar Ops Desk",
@@ -66,11 +66,11 @@
       }
     },
     {
-      "span_id": "890bbea8ffe5bac9",
-      "parent_id": "d8d08dd0fab96d2a",
+      "span_id": "8fbb839ff71e661a",
+      "parent_id": "94d2222c29354528",
       "name": "read_ticket",
       "start_ms": 0.1,
-      "duration_ms": 0.2,
+      "duration_ms": 0.1,
       "attributes": {
         "northstar.form": {
           "requests": [
@@ -92,11 +92,11 @@
       }
     },
     {
-      "span_id": "47d14810c05e5ac4",
-      "parent_id": "890bbea8ffe5bac9",
+      "span_id": "03acb019a3eb7adf",
+      "parent_id": "8fbb839ff71e661a",
       "name": "classify keyword-rules",
-      "start_ms": 0.2,
-      "duration_ms": 0.1,
+      "start_ms": 0.1,
+      "duration_ms": 0.0,
       "attributes": {
         "gen_ai.operation.name": "classify",
         "gen_ai.provider.name": "keyword",
@@ -116,11 +116,11 @@
       }
     },
     {
-      "span_id": "4af15219c6d59043",
-      "parent_id": "d8d08dd0fab96d2a",
+      "span_id": "517547e9f4089491",
+      "parent_id": "94d2222c29354528",
       "name": "execute_tool lookup_account",
-      "start_ms": 0.4,
-      "duration_ms": 0.1,
+      "start_ms": 0.1,
+      "duration_ms": 0.0,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "lookup_account",
@@ -149,11 +149,11 @@
       }
     },
     {
-      "span_id": "079d062da52e5283",
-      "parent_id": "d8d08dd0fab96d2a",
+      "span_id": "fd785daf59d1d4e2",
+      "parent_id": "94d2222c29354528",
       "name": "reason_over_graph",
-      "start_ms": 0.6,
-      "duration_ms": 0.4,
+      "start_ms": 0.2,
+      "duration_ms": 0.0,
       "attributes": {
         "northstar.graph.parents": [],
         "northstar.graph.covered_by": [
@@ -167,11 +167,11 @@
       }
     },
     {
-      "span_id": "e53462927489b309",
-      "parent_id": "d8d08dd0fab96d2a",
+      "span_id": "669965ffb6b44e01",
+      "parent_id": "94d2222c29354528",
       "name": "resolve_terms",
-      "start_ms": 1.0,
-      "duration_ms": 0.8,
+      "start_ms": 0.3,
+      "duration_ms": 0.2,
       "attributes": {
         "northstar.terms": []
       }

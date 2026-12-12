@@ -31,6 +31,8 @@ ollama pull llama3.2
 python -m evals.run_evals --reader keyword --reader ollama:llama3.2 --runs 2
 
 cp .env.example .env            # add ANTHROPIC_API_KEY to enable claude-haiku-5-5 in the app
+set -a && source .env && set +a
+python -m evals.run_evals --reader anthropic:claude-haiku-5-5 --runs 2
 ```
 
 ## What it does with a ticket
@@ -69,16 +71,17 @@ Each case run twice per reader; a case counts only if both runs pass.
 
 | Ticket reader | Sample inbox | Traps | Raw emails | Edge cases I added | Never-events | Median time |
 | :--- | :-: | :-: | :-: | :-: | :-: | :-: |
-| Rules only, no model | 35/35 | 17/17 | 5/5 | 8/9 | 0 | 74 ms |
-| `llama3.2` (3B) on the laptop | 28/35 | 17/17 | 4/5 | 9/9 | 0 | 2.0 s |
+| Rules only, no model | 35/35 | 17/17 | 5/5 | 8/9 | 0 | 99 ms |
+| `llama3.2` (3B) on the laptop | 28/35 | 17/17 | 4/5 | 9/9 | 0 | 3.2 s |
+| `claude-haiku-5-5`, hosted | 35/35 | 17/17 | 5/5 | 9/9 | 0 | 1.3 s |
 
-The small model misreads 8 cases and still breaks no rule, because the reader only fills in a form. Per-ticket detail and every failure are in [`evals/results.md`](./evals/results.md).
+The small model misreads 8 cases and still breaks no rule, because the reader only fills in a form. Haiku reads every case correctly at about $0.16 per 1,000 tickets (1,335 tokens a ticket). The laptop was busy during this run, so the two local timings are slower than on a quiet machine (74 ms and 2.0 s in an earlier run). Per-ticket detail and every failure are in [`evals/results.md`](./evals/results.md).
 
 Caveats, stated plainly:
 
 - I wrote the answer key from the SOPs. In a real pilot QA and Finance would own it.
 - The rules reader was written after reading the sample inbox, so 35/35 is an upper bound.
-- The hosted reader (`claude-haiku-5-5`) is wired in but I have not measured it.
+- The hosted reader was measured on the same 49 cases only, two runs each. That is a small sample.
 - Replies are assembled from fixed sentences, not written by a model.
 
 ## Where things are

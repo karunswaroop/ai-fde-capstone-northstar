@@ -13,7 +13,7 @@
     "output_tokens": 0,
     "cost_usd": 0.0,
     "fallback": null,
-    "ms": 0.1
+    "ms": 0.0
   },
   "form": {
     "requests": [
@@ -104,15 +104,15 @@
     "text": "Hello,\n\nSHP-9012: 4 x OncoMab-400 (Monoclonal Antibody), shipped 2026-11-29 from US-EWR with UPS-Premier. Current status: in transit. Lot LOT-NB-4421 (released, expires 2027-09-30).\n\nOur logger for SHP-9012 recorded 3.0C to 5.8C throughout, inside the required 2.0C to 8.0C band.\n\nTwo things our export cannot give you: there is no ETA field on the shipment record, and the logger data is a summary without timestamps, so we can report the range recorded but not a 'latest' reading.\n\nNorthstar Customer Operations"
   },
   "citations": [],
-  "latency_ms": 1.7,
-  "trace_id": "5a6f2c8f689734dc826444b44d38b9cd",
+  "latency_ms": 1.0,
+  "trace_id": "5d42fa0ce5cd9b3180378f6811de45f9",
   "spans": [
     {
-      "span_id": "f5f82e637879b01a",
+      "span_id": "5ada017fd0671863",
       "parent_id": null,
       "name": "invoke_agent Northstar Ops Desk",
       "start_ms": 0.0,
-      "duration_ms": 1.6,
+      "duration_ms": 1.0,
       "attributes": {
         "gen_ai.operation.name": "invoke_agent",
         "gen_ai.agent.name": "Northstar Ops Desk",
@@ -124,10 +124,10 @@
       }
     },
     {
-      "span_id": "a5a19dd88b3d0509",
-      "parent_id": "f5f82e637879b01a",
+      "span_id": "dd091c8a04dd4efc",
+      "parent_id": "5ada017fd0671863",
       "name": "read_ticket",
-      "start_ms": 0.3,
+      "start_ms": 0.1,
       "duration_ms": 0.1,
       "attributes": {
         "northstar.form": {
@@ -152,10 +152,10 @@
       }
     },
     {
-      "span_id": "1e9afc781c2f3294",
-      "parent_id": "a5a19dd88b3d0509",
+      "span_id": "d874d7d8f8913d51",
+      "parent_id": "dd091c8a04dd4efc",
       "name": "classify keyword-rules",
-      "start_ms": 0.3,
+      "start_ms": 0.1,
       "duration_ms": 0.1,
       "attributes": {
         "gen_ai.operation.name": "classify",
@@ -176,10 +176,10 @@
       }
     },
     {
-      "span_id": "16f0534400ecd8f8",
-      "parent_id": "f5f82e637879b01a",
+      "span_id": "cefaed082d07eb52",
+      "parent_id": "5ada017fd0671863",
       "name": "execute_tool lookup_shipment",
-      "start_ms": 0.5,
+      "start_ms": 0.2,
       "duration_ms": 0.1,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
@@ -209,11 +209,11 @@
       }
     },
     {
-      "span_id": "fa1af92cf83238db",
-      "parent_id": "f5f82e637879b01a",
+      "span_id": "180d6ddb799a426a",
+      "parent_id": "5ada017fd0671863",
       "name": "execute_tool lookup_product",
-      "start_ms": 0.6,
-      "duration_ms": 0.1,
+      "start_ms": 0.3,
+      "duration_ms": 0.0,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "lookup_product",
@@ -241,11 +241,11 @@
       }
     },
     {
-      "span_id": "c10f9f0871199544",
-      "parent_id": "f5f82e637879b01a",
+      "span_id": "4204d92d9a8127f5",
+      "parent_id": "5ada017fd0671863",
       "name": "execute_tool lookup_inventory",
-      "start_ms": 0.7,
-      "duration_ms": 0.1,
+      "start_ms": 0.4,
+      "duration_ms": 0.0,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "lookup_inventory",
@@ -274,11 +274,11 @@
       }
     },
     {
-      "span_id": "997b24f7957953f5",
-      "parent_id": "f5f82e637879b01a",
+      "span_id": "77fe97db7ec9e339",
+      "parent_id": "5ada017fd0671863",
       "name": "execute_tool lookup_sensor_log",
-      "start_ms": 0.8,
-      "duration_ms": 0.1,
+      "start_ms": 0.4,
+      "duration_ms": 0.0,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "lookup_sensor_log",
@@ -311,11 +311,11 @@
       }
     },
     {
-      "span_id": "7b95c54af9baca6a",
-      "parent_id": "f5f82e637879b01a",
+      "span_id": "36c9bb0b6c8d1354",
+      "parent_id": "5ada017fd0671863",
       "name": "execute_tool lookup_account",
-      "start_ms": 0.9,
-      "duration_ms": 0.1,
+      "start_ms": 0.5,
+      "duration_ms": 0.0,
       "attributes": {
         "gen_ai.operation.name": "execute_tool",
         "gen_ai.tool.name": "lookup_account",
@@ -344,10 +344,10 @@
       }
     },
     {
-      "span_id": "f130c300c2d100f3",
-      "parent_id": "f5f82e637879b01a",
+      "span_id": "16194323ad4aa301",
+      "parent_id": "5ada017fd0671863",
       "name": "reason_over_graph",
-      "start_ms": 1.0,
+      "start_ms": 0.6,
       "duration_ms": 0.1,
       "attributes": {
         "northstar.graph.parents": [],
@@ -364,10 +364,10 @@
       }
     },
     {
-      "span_id": "be2b1106504443f0",
-      "parent_id": "f5f82e637879b01a",
+      "span_id": "69d9d82d8bbbbf28",
+      "parent_id": "5ada017fd0671863",
       "name": "assess_excursion",
-      "start_ms": 1.1,
+      "start_ms": 0.7,
       "duration_ms": 0.0,
       "attributes": {
         "northstar.assessment.verdict": "NO_EXCURSION",
@@ -416,11 +416,11 @@
       }
     },
     {
-      "span_id": "9c5ec3cfa19f72bb",
-      "parent_id": "f5f82e637879b01a",
+      "span_id": "af6150b297ae4b4a",
+      "parent_id": "5ada017fd0671863",
       "name": "resolve_terms",
-      "start_ms": 1.2,
-      "duration_ms": 0.3,
+      "start_ms": 0.7,
+      "duration_ms": 0.2,
       "attributes": {
         "northstar.terms": []
       }

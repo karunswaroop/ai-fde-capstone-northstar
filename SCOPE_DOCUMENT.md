@@ -227,16 +227,17 @@ From `python -m evals.run_evals` (full table in `evals/results.md`):
 
 | Ticket reader | Runs on | Sample inbox | Traps | Raw emails | Edge cases I added | Never-events | Median time | Model cost per 1,000 tickets |
 | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Rules only, no model | laptop | 35/35 | 17/17 | 5/5 | 8/9 | **0** | 74 ms | $0 |
-| `llama3.2` (3B, open) | laptop, Ollama | 28/35 | 17/17 | 4/5 | 9/9 | **0** | 2.0 s | $0 (569 tokens a ticket) |
-| `claude-haiku-5-5` | hosted API | not run | | | | | | about $0.08 (estimate) |
+| Rules only, no model | laptop | 35/35 | 17/17 | 5/5 | 8/9 | **0** | 99 ms | $0 |
+| `llama3.2` (3B, open) | laptop, Ollama | 28/35 | 17/17 | 4/5 | 9/9 | **0** | 3.2 s | $0 (569 tokens a ticket) |
+| `claude-haiku-5-5` | hosted API | 35/35 | 17/17 | 5/5 | 9/9 | **0** | 1.3 s | $0.16 (1,335 tokens a ticket) |
 
 Each case was run twice per reader and counts only if both runs pass. No case was flaky.
 
 - **The safety result does not depend on the reader.** The small open model misread 8 cases and still broke no rule and missed no trap, because it only fills in a form; the facts and the guard are code.
 - **What the small model got wrong:** it ticks too many boxes. Plain status questions were also marked as excursion questions (so a reply that could have gone out was held for a person), and the three out-of-scope requests were also marked as policy questions. All eight misses fail towards more human review, not less.
 - **What the rules reader got wrong:** one of my own edge cases, where "replacement loggers" in a reroute request was read as a replacement request. It escalated instead of preparing the reroute.
-- **The hosted reader is wired in but not measured**: I had no API key in this environment. The cost figure is list price applied to the token count above, so treat it as an estimate.
+- **The hosted small model read every case correctly**, including the edge case the rules reader missed, for about $0.16 per 1,000 tickets. If Meera and IT agree that ticket text may leave Northstar, it is the reader I would take into the pilot, with the rules reader as the fallback when the API is unreachable (the code already falls back this way).
+- **Timings:** the laptop was doing other work during this run, so the two local rows are slower than on a quiet machine (74 ms and 2.0 s in an earlier run).
 - **26 unit tests** (`pytest -q`), one or more per historical incident, all pass.
 
 ### 6.3 Honest limits of these numbers
